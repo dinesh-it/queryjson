@@ -42,6 +42,17 @@ test.describe('SEO pages', () => {
     expect(sitemap).not.toContain('https://queryjson.com');
   });
 
+  test('installed app opens /app/ and keeps the original app id', async ({ page, request }) => {
+    for (const pagePath of ['/', '/app/']) {
+      await page.goto(pagePath);
+      const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+      const manifest = await (await request.get(href)).json();
+      expect(manifest.start_url).toBe('/app/');
+      expect(manifest.id).toBe('/');
+      expect(manifest.scope).toBe('/');
+    }
+  });
+
   test('home page links to every tool page', async ({ page }) => {
     await page.goto('/');
     for (const pagePath of PAGES.slice(1)) {

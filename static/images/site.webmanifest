@@ -1,7 +1,8 @@
 {
-    "name": "QueryJSON - JSON, XML, CSV Converter & SQL Query Tool",
+    "id": "/",
+    "name": "QueryJSON: Query and Convert JSON, XML and CSV",
     "short_name": "QueryJSON",
-    "description": "Free online tool to convert, query, and analyze JSON, XML, and CSV data. Run SQL queries, apply filters, and export results.",
+    "description": "Query JSON, XML and CSV with SQL, or convert them to CSV, JSON or Markdown, right in your browser. Nothing is uploaded.",
     "icons": [
         {
             "src": "/static/images/android-chrome-192x192.png",
@@ -27,6 +28,10 @@
     "orientation": "any",
     "scope": "/",
     "start_url": "/app/",
-    "categories": ["utilities", "productivity", "developer tools"],
+    "categories": [
+        "utilities",
+        "productivity",
+        "developer tools"
+    ],
     "screenshots": []
 }

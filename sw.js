@@ -1,4 +1,4 @@
-const CACHE_NAME = 'queryjson-cache-v3';
+const CACHE_NAME = 'queryjson-cache-v4';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -6,7 +6,7 @@ const urlsToCache = [
   '/app/index.html',
   '/static/css/styles.min.css',
   '/static/js/app.min.js',
-  '/static/images/site.webmanifest',
+  '/static/images/site.webmanifest?v=2',
   '/static/images/favicon-32x32.png',
   '/static/images/favicon-16x16.png',
   '/static/images/apple-touch-icon.png',

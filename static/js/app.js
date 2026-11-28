@@ -22,11 +22,148 @@ const defaultJSON = {
     ]
 };
 
-// Initialize
+// Ready-to-run examples, opened from the landing page via /app/?example=<id> or the example picker
+const EXAMPLES = {
+    'sample': {
+        mode: 'sql',
+        data: JSON.stringify(defaultJSON, null, 2),
+        query: ''
+    },
+    'api-orders': {
+        mode: 'sql',
+        data: JSON.stringify({
+            orders: [
+                { id: 'A-1001', status: 'paid', total: 129.90, customer: { name: 'Priya Shah', country: 'IN' } },
+                { id: 'A-1002', status: 'refunded', total: 59.00, customer: { name: 'Tom Becker', country: 'DE' } },
+                { id: 'A-1003', status: 'paid', total: 240.50, customer: { name: 'Priya Shah', country: 'IN' } },
+                { id: 'A-1004', status: 'paid', total: 75.25, customer: { name: 'Lena Ortiz', country: 'ES' } },
+                { id: 'A-1005', status: 'pending', total: 310.00, customer: { name: 'Tom Becker', country: 'DE' } },
+                { id: 'A-1006', status: 'paid', total: 99.99, customer: { name: 'Lena Ortiz', country: 'ES' } }
+            ]
+        }, null, 2),
+        query: `-- Nested fields become columns like "customer.name" (keep the double quotes)
+SELECT "customer.name" AS customer,
+       count(*)        AS orders,
+       sum(total)      AS spent
+FROM json_data
+WHERE status = 'paid'
+GROUP BY "customer.name"
+ORDER BY spent DESC;`
+    },
+    'csv-sales': {
+        mode: 'sql',
+        data: `date,region,product,units,unit_price
+2026-01-05,North,Keyboard,12,49.5
+2026-01-05,South,Mouse,30,19.9
+2026-01-12,North,Monitor,4,229
+2026-01-12,West,Keyboard,8,49.5
+2026-01-19,South,Monitor,6,229
+2026-01-19,West,Mouse,25,19.9
+2026-01-26,North,Mouse,18,19.9`,
+        query: `SELECT region,
+       sum(units)                        AS units,
+       round(sum(units * unit_price), 2) AS revenue
+FROM json_data
+GROUP BY region
+ORDER BY revenue DESC;`
+    },
+    'json-logs': {
+        mode: 'sql',
+        data: JSON.stringify([
+            { time: '2026-11-27T10:00:01Z', level: 'info', service: 'checkout', latency_ms: 120, message: 'order created' },
+            { time: '2026-11-27T10:00:04Z', level: 'error', service: 'checkout', latency_ms: 2300, message: 'payment gateway timeout' },
+            { time: '2026-11-27T10:00:05Z', level: 'info', service: 'auth', latency_ms: 45, message: 'login ok' },
+            { time: '2026-11-27T10:00:09Z', level: 'error', service: 'checkout', latency_ms: 1800, message: 'payment gateway timeout' },
+            { time: '2026-11-27T10:00:12Z', level: 'info', service: 'search', latency_ms: 210, message: 'query served' },
+            { time: '2026-11-27T10:00:15Z', level: 'warn', service: 'auth', latency_ms: 600, message: 'token near expiry' },
+            { time: '2026-11-27T10:00:21Z', level: 'error', service: 'search', latency_ms: 950, message: 'index unavailable' },
+            { time: '2026-11-27T10:00:30Z', level: 'info', service: 'checkout', latency_ms: 140, message: 'order created' }
+        ], null, 2),
+        query: `SELECT service,
+       count(*) FILTER (WHERE level = 'error') AS errors,
+       round(avg(latency_ms))                  AS avg_latency_ms,
+       max(latency_ms)                         AS slowest_ms
+FROM json_data
+GROUP BY service
+ORDER BY errors DESC;`
+    },
+    'xml-catalog': {
+        mode: 'sql',
+        data: `<?xml version="1.0" encoding="UTF-8"?>
+<catalog>
+  <book><title>Dune</title><genre>Sci-fi</genre><price>9.99</price><year>1965</year></book>
+  <book><title>Neuromancer</title><genre>Sci-fi</genre><price>8.49</price><year>1984</year></book>
+  <book><title>The Hobbit</title><genre>Fantasy</genre><price>7.99</price><year>1937</year></book>
+  <book><title>Mistborn</title><genre>Fantasy</genre><price>10.99</price><year>2006</year></book>
+  <book><title>Gone Girl</title><genre>Thriller</genre><price>6.99</price><year>2012</year></book>
+</catalog>`,
+        query: `-- XML elements become columns like "book.price"
+SELECT "book.genre"                  AS genre,
+       count(*)                      AS books,
+       min("book.price"::numeric)    AS cheapest,
+       min("book.year"::int)         AS oldest
+FROM json_data
+GROUP BY "book.genre"
+ORDER BY genre;`
+    },
+    'jsonpath-stock': {
+        mode: 'jsonpath',
+        data: JSON.stringify({
+            store: {
+                products: [
+                    { name: 'T-shirt', variants: [ { sku: 'TS-01-S', size: 'S', stock: 12 }, { sku: 'TS-01-M', size: 'M', stock: 0 }, { sku: 'TS-01-L', size: 'L', stock: 4 } ] },
+                    { name: 'Hoodie', variants: [ { sku: 'HD-02-M', size: 'M', stock: 0 }, { sku: 'HD-02-L', size: 'L', stock: 0 } ] },
+                    { name: 'Cap', variants: [ { sku: 'CP-03', size: 'One size', stock: 30 } ] }
+                ]
+            }
+        }, null, 2),
+        query: '$..variants[?(@.stock == 0)]'
+    }
+};
+
+// Initialize: start empty unless a link asks for an example (/app/?example=<id>)
 document.addEventListener('DOMContentLoaded', () => {
     setupEventListeners();
-    loadDefaultJSON();
+    document.querySelectorAll('.run-shortcut').forEach(el => { el.textContent = RUN_SHORTCUT; });
+    document.querySelectorAll('button[onclick^="execute"]').forEach(btn => { btn.title = `Execute query (${RUN_SHORTCUT})`; });
+    const exampleId = new URLSearchParams(window.location.search).get('example');
+    if (exampleId && EXAMPLES[exampleId]) {
+        loadExample(exampleId);
+    }
 });
+
+// Load an example's data and query, then run the query once the data is ready
+function loadExample(id) {
+    const example = EXAMPLES[id];
+    if (!example) return;
+
+    const picker = document.getElementById('exampleSelect');
+    if (picker) picker.value = id;
+
+    document.getElementById('jsonInput').value = example.data;
+    switchQueryMode(example.mode);
+    const queryBox = document.getElementById(example.mode === 'sql' ? 'sqlQuery' : 'jsonpathQuery');
+    queryBox.value = example.query;
+    queryBox.style.height = Math.min(Math.max(queryBox.scrollHeight, 32), 200) + 'px';
+
+    // Reset so we wait for this example's tables, not the previous data's
+    tableMetadata = [];
+    jsonData = null;
+    parseJSON();
+
+    if (!example.query) return;
+    const startedAt = Date.now();
+    const runWhenReady = () => {
+        const ready = example.mode === 'sql' ? tableMetadata.length > 0 : jsonData !== null;
+        if (ready) {
+            queryBox.style.height = Math.min(Math.max(queryBox.scrollHeight, 32), 200) + 'px';
+            example.mode === 'sql' ? executeSQLQuery() : executeJSONPathQuery();
+        } else if (Date.now() - startedAt < 30000) {
+            setTimeout(runWhenReady, 200);
+        }
+    };
+    setTimeout(runWhenReady, 200);
+}
 
 function setupEventListeners() {
     // File input
@@ -75,13 +212,6 @@ function setupEventListeners() {
             this.style.height = Math.min(this.scrollHeight, 200) + 'px';
         });
     }
-}
-
-function loadDefaultJSON() {
-    document.getElementById('jsonInput').value = JSON.stringify(defaultJSON, null, 2);
-    setTimeout(() => {
-        parseJSON();
-    }, 100);
 }
 
 function toggleTopSection() {
@@ -1639,7 +1769,16 @@ async function initializePGLite() {
 
     } catch (error) {
         console.error('Database Error:', error);
-        showStatus('Database initialization failed: ' + error.message, 'error');
+        let errorMessage = 'Database initialization failed: ' + error.message;
+
+        // Add helpful instructions for common cache-related errors
+        if (error.message.includes('bundle size') || error.message.includes('FS bundle')) {
+            errorMessage += '<br><br>💡 <strong>Try this fix:</strong> Hard refresh your browser to clear cached files:<br>' +
+                          '• <strong>Windows/Linux:</strong> Ctrl + Shift + R or Ctrl + F5<br>' +
+                          '• <strong>Mac:</strong> Cmd + Shift + R';
+        }
+
+        showStatus(errorMessage, 'error');
     }
 }
 
@@ -1737,6 +1876,7 @@ async function loadSimpleDataIntoPGLite() {
         name: 'json_data',
         rowCount: data.length
     }];
+    updateAvailableTablesUI();
 
     // Show query section is ready
     document.getElementById('querySection').classList.remove('hide');
@@ -1807,7 +1947,23 @@ async function loadHierarchicalDataIntoPGLite() {
     showStatus(`Database loaded with ${tableMetadata.length} tables, ${totalRows} total rows`, 'success');
 }
 
+// Keyboard shortcut label for running queries (Cmd on Mac, Ctrl elsewhere)
+const RUN_SHORTCUT = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘+Enter' : 'Ctrl+Enter';
+
+// Keep the one-line hint under the SQL box in sync with the loaded tables
+function updateQueryHint() {
+    const hint = document.getElementById('sqlQueryHint');
+    if (!hint) return;
+    const tables = tableMetadata.map(t =>
+        `<code>${escapeHtml(t.name)}</code> (${t.rowCount} row${t.rowCount === 1 ? '' : 's'})`
+    ).join(', ');
+    const label = tableMetadata.length > 1 ? 'Tables' : 'Table';
+    hint.innerHTML = `${label}: ${tables || '<code>json_data</code>'} <span class="query-hint-sep">|</span> <kbd class="run-shortcut">${RUN_SHORTCUT}</kbd> to run`;
+    hint.title = hint.textContent;
+}
+
 function updateAvailableTablesUI() {
+    updateQueryHint();
     const tablesInfo = document.getElementById('availableTablesInfo');
     const tablesList = document.getElementById('tablesList');
     const joinExamples = document.getElementById('joinExamples');
@@ -2246,6 +2402,7 @@ function downloadFile(content, filename, type) {
 function clearInput() {
     document.getElementById('jsonInput').value = '';
     document.getElementById('fileInput').value = '';
+    document.getElementById('exampleSelect').value = '';
     jsonData = null;
     parsedData = [];
     selectedColumns = [];
@@ -2278,55 +2435,6 @@ function showLoader() {
 function hideLoader() {
     document.getElementById('loadingOverlay').style.display = 'none';
 }
-
-// Modal Functions
-function openHelpModal(event) {
-    if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-    }
-    document.getElementById('helpModal').style.display = 'block';
-    document.body.style.overflow = 'hidden';
-}
-
-function closeHelpModal() {
-    document.getElementById('helpModal').style.display = 'none';
-    document.body.style.overflow = 'auto';
-}
-
-function openFAQModal(event) {
-    if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-    }
-    document.getElementById('faqModal').style.display = 'block';
-    document.body.style.overflow = 'hidden';
-}
-
-function closeFAQModal() {
-    document.getElementById('faqModal').style.display = 'none';
-    document.body.style.overflow = 'auto';
-}
-
-// Close modal when clicking outside of it
-window.addEventListener('click', function(event) {
-    const helpModal = document.getElementById('helpModal');
-    const faqModal = document.getElementById('faqModal');
-
-    if (event.target === helpModal) {
-        closeHelpModal();
-    } else if (event.target === faqModal) {
-        closeFAQModal();
-    }
-});
-
-// Close modal with Escape key
-document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape') {
-        closeHelpModal();
-        closeFAQModal();
-    }
-});
 
 // Display Mode Functions
 function detectComplexStructure(obj, depth = 0, arrayDepth = 0) {

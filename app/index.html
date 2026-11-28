@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+   <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Cache Control - Prevent browser caching of HTML -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+
+    <!-- Primary Meta Tags -->
+    <title>QueryJSON App - Query JSON, XML & CSV with SQL in Your Browser</title>
+    <meta name="title" content="QueryJSON - Free Online JSON, XML, CSV Converter & SQL Query Tool">
+    <meta name="description" content="Free online tool to convert, query, and analyze JSON, XML, and CSV data. Transform data to interactive tables, run SQL queries with PostgreSQL, apply filters, and export results. No signup required, 100% browser-based and secure.">
+    <meta name="keywords" content="json viewer, json formatter, json to table, xml to json, csv to json, json converter, xml converter, csv converter, sql query tool, json parser, online json editor, json explorer, data converter, postgresql query, pglite, jsonpath query, free json tool, data analysis tool, json validator, csv parser, xml parser">
+    <meta name="author" content="Dinesh D">
+    <meta name="robots" content="index, follow">
+    <meta name="language" content="English">
+    <meta name="revisit-after" content="7 days">
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://queryjson.com/app/">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://queryjson.com/app/">
+    <meta property="og:title" content="QueryJSON - Free Online JSON, XML, CSV Converter & SQL Query Tool">
+    <meta property="og:description" content="Free online tool to convert, query, and analyze JSON, XML, and CSV data. Transform data to interactive tables, run SQL queries, apply filters, and export results. 100% browser-based and secure.">
+    <meta property="og:image" content="https://queryjson.com/static/images/og-image.png">
+    <meta property="og:site_name" content="QueryJSON">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://queryjson.com/app/">
+    <meta name="twitter:title" content="QueryJSON - Free Online JSON, XML, CSV Converter & SQL Query Tool">
+    <meta name="twitter:description" content="Free online tool to convert, query, and analyze JSON, XML, and CSV data. Transform data to interactive tables, run SQL queries, and export results.">
+    <meta name="twitter:image" content="https://queryjson.com/static/images/twitter-card.png">
+    <meta name="twitter:creator" content="@dineshd">
+
+    <!-- Additional SEO Meta Tags -->
+    <meta name="theme-color" content="#007acc">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="QueryJSON">
+    <meta name="application-name" content="QueryJSON">
+    <meta name="msapplication-TileColor" content="#007acc">
+    <meta name="msapplication-config" content="/static/images/browserconfig.xml">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/static/images/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/images/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/images/apple-touch-icon.png">
+    <link rel="manifest" href="/static/images/site.webmanifest">
+
+    <!-- PGLite - PostgreSQL in the browser -->
+    <script type="module">
+        import { PGlite } from 'https://cdn.jsdelivr.net/npm/@electric-sql/pglite/dist/index.js';
+        window.PGlite = PGlite;
+    </script>
+
+    <!-- JSONPath library - using a simpler, more reliable library -->
+    <script src="https://cdn.jsdelivr.net/npm/jsonpath@1.1.1/jsonpath.min.js"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/css/styles.min.css?v=2840b7e3">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><a href="/" style="color: inherit; text-decoration: none;" title="QueryJSON home"><img src="/static/images/favicon-32x32.png" alt="QueryJSON" style="vertical-align: middle; margin-right: 8px; width: 20px; height: 20px;"> QueryJSON</a></h1>
+            <div class="header-links">
+                <a href="/#faq" target="_blank" rel="noopener" class="header-link" title="Help and FAQ (opens in a new tab)">Help</a>
+                <a href="/#support" target="_blank" rel="noopener" class="support-btn support-sponsor" title="Support QueryJSON (opens in a new tab)">
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="#db61a2" d="M7.655 14.916v-.001h-.002l-.006-.003-.018-.01a22.066 22.066 0 0 1-3.744-2.584C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.044 5.231-3.886 6.818a22.094 22.094 0 0 1-3.433 2.414 7.152 7.152 0 0 1-.31.17l-.018.01-.008.004a.75.75 0 0 1-.69 0Z"/></svg>
+                    Sponsor
+                </a>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px;">
+                <h2 style="margin: 0; font-size: 12px; color: var(--accent-primary); text-transform: uppercase;"><span class="section-icon"></span> INPUT • CHOOSE COLUMNS • FILTER</h2>
+                <button class="toggle-text-btn" id="topSectionToggle" onclick="toggleTopSection()">Hide Section</button>
+            </div>
+        </div>
+
+        <div class="main-grid" id="topSection">
+            <!-- Input Panel -->
+            <div class="panel" style="display: flex; flex-direction: column;">
+                <h2><span class="section-icon"></span> INPUT</h2>
+                <div class="panel-content">
+                    <textarea id="jsonInput" placeholder='Paste JSON, XML, or CSV data here...&#10;&#10;JSON: {"key": "value"}&#10;XML: <root><item>data</item></root>&#10;CSV: name,age,city&#10;     John,30,NYC' style="flex: 1; resize: none;"></textarea>
+
+                    <div style="display: flex; gap: 6px; margin-top: 8px;">
+                        <input type="file" id="fileInput" accept=".json,.xml,.csv,.txt" style="flex: 1; padding: 6px 8px; border: 1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary); border-radius: 4px; font-size: 12px; cursor: pointer;" />
+                        <button class="btn-primary" onclick="parseJSON()">Parse</button>
+                        <button class="btn-secondary" onclick="clearInput()">Clear</button>
+                    </div>
+                    <div style="display: flex; gap: 6px; margin-top: 6px;">
+                    <button class="btn-secondary" id="loadSampleBtn" onclick="loadExample('sample')">Load sample data</button>
+                    <select id="exampleSelect" aria-label="Load an example" onchange="if (this.value) loadExample(this.value)" style="flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary); border-radius: 4px; font-size: 12px; cursor: pointer;">
+                        <option value="">Try an example...</option>
+                        <option value="api-orders">Nested API response: top customers (SQL)</option>
+                        <option value="csv-sales">CSV export: revenue by region (SQL)</option>
+                        <option value="json-logs">JSON logs: errors per service (SQL)</option>
+                        <option value="xml-catalog">XML feed: books as a table</option>
+                        <option value="jsonpath-stock">Nested catalog: out-of-stock items (JSONPath)</option>
+                    </select>
+                    </div>
+
+                    <!-- Display Mode Selector (shown for complex nested structures) -->
+                    <div id="displayModeSelector" class="hide" style="margin-top: 12px; padding: 10px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 4px;">
+                        <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; display: flex; align-items: center; gap: 4px;">
+                            <span style="color: var(--accent-primary);">ℹ️</span>
+                            <strong>Complex nested structure detected</strong>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 8px;">
+                            Choose how to display your data:
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <label style="flex: 1; min-width: 200px; cursor: pointer; padding: 8px; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 4px; display: flex; align-items: flex-start; gap: 8px; transition: border-color 0.2s;">
+                                <input type="radio" name="displayMode" value="grouped" checked onchange="changeDisplayMode()" style="margin-top: 2px;">
+                                <div>
+                                    <div style="font-size: 12px; font-weight: 500; margin-bottom: 2px;">Group by Array Items</div>
+                                    <div style="font-size: 10px; color: var(--text-secondary); line-height: 1.3;">One row per array element (Meter, ContactMethod). Clean tables with meaningful columns. Recommended.</div>
+                                </div>
+                            </label>
+                            <label style="flex: 1; min-width: 200px; cursor: pointer; padding: 8px; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 4px; display: flex; align-items: flex-start; gap: 8px; transition: border-color 0.2s;">
+                                <input type="radio" name="displayMode" value="flattened" onchange="changeDisplayMode()" style="margin-top: 2px;">
+                                <div>
+                                    <div style="font-size: 12px; font-weight: 500; margin-bottom: 2px;">Fully Flattened</div>
+                                    <div style="font-size: 10px; color: var(--text-secondary); line-height: 1.3;">One row per leaf value with Key1, Key2... columns showing full path. Very detailed.</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configuration Panel -->
+            <div class="panel" id="configPanel">
+                <h2><span class="section-icon"></span> CHOOSE COLUMNS</h2>
+
+                <div class="panel-content">
+                    <div id="columnSelector" class="column-selector hide" style="display: flex; flex-direction: column;">
+                        <div class="button-group">
+                            <button class="btn-secondary btn-sm" onclick="selectAllColumns()">All</button>
+                            <button class="btn-secondary btn-sm" onclick="deselectAllColumns()">None</button>
+                        </div>
+                        <div id="columnList" class="column-list" style="max-height: 200px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Panel -->
+            <div class="panel">
+                <h2><span class="section-icon"></span> FILTER</h2>
+                <div class="panel-content">
+                    <div id="filterControls" class="filter-controls hide">
+                        <div id="filterList"></div>
+                        <div style="display: flex; gap: 6px;">
+                            <button class="btn-primary" id="applyFilterBtn" onclick="applyFilters()" style="display: none;">Apply</button>
+                            <button class="btn-secondary" onclick="addFilterRow()">+ Add</button>
+                        </div>
+                    </div>
+
+                    <div class="stats" id="statsContainer" style="display: none;">
+                        <div class="stat-card">
+                            <div class="stat-value" id="statRows">0</div>
+                            <div class="stat-label">Rows</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="statColumns">0</div>
+                            <div class="stat-label">Cols</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="statFiltered">0</div>
+                            <div class="stat-label">View</div>
+                        </div>
+                    </div>
+
+                    <div id="detailsStatusMessage" class="status-message"></div>
+
+                    <div id="detailsEmpty" style="color: var(--text-secondary); font-size: 12px; padding: 12px; text-align: center;">
+                        Paste data or open a file, then click Parse. No data yet? Load the sample data or try an example.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Output Section -->
+        <div class="section-header">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px;">
+                <h2 style="margin: 0; font-size: 12px; color: var(--accent-primary); text-transform: uppercase;"><span class="section-icon"></span> OUTPUT</h2>
+                <button class="toggle-text-btn" id="outputSectionToggle" onclick="toggleOutputSection()">Hide Section</button>
+            </div>
+        </div>
+
+        <div class="panel" id="outputPanel">
+            <div class="panel-content" id="outputContent">
+                <div class="search-filter-container">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Search..." onkeyup="applySearch()">
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-secondary" onclick="exportToCSV()" title="Download as CSV file">📥 CSV</button>
+                        <button class="btn-secondary" onclick="exportToJSON()" title="Download as JSON file">📥 JSON</button>
+                        <button class="btn-secondary" onclick="copyAsJSON()" title="Copy JSON to clipboard">📋 Copy JSON</button>
+                        <button class="btn-secondary" onclick="copyAsMarkdown()" title="Copy Markdown table to clipboard">📋 Copy Markdown</button>
+                    </div>
+                </div>
+
+                <div id="tableContainer" class="table-wrapper hide">
+                    <table id="dataTable">
+                        <thead id="tableHead"></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+
+                <div id="noData" class="no-data hide">
+                    <p>No data. Parse JSON to start.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Query Section -->
+        <div class="section-header">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px;">
+                <h2 style="margin: 0; font-size: 12px; color: var(--accent-primary); text-transform: uppercase;"><span class="section-icon"></span> QUERY</h2>
+                <button class="toggle-text-btn" id="querySectionToggle" onclick="toggleQuerySection()">Hide Section</button>
+            </div>
+        </div>
+
+        <div class="panel" style="min-height: 50px;" id="queryPanel">
+            <div class="panel-content" id="queryContent">
+                <div id="pgliteNotReady" style="text-align: center; color: var(--text-secondary); padding: 12px; font-size: 12px;">
+                    Parse your data to start writing SQL or JSONPath queries
+                </div>
+
+                <div id="querySection" class="hide">
+                    <!-- Query Mode Selector -->
+                    <div style="display: flex; gap: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+                        <button class="query-mode-btn active" onclick="switchQueryMode('sql')" data-mode="sql">SQL</button>
+                        <button class="query-mode-btn" onclick="switchQueryMode('jsonpath')" data-mode="jsonpath">JSONPath</button>
+                    </div>
+
+                    <!-- SQL Query Interface -->
+                    <div id="sqlSection" class="query-mode-section">
+                        <div style="display: flex; gap: 6px; margin-bottom: 8px; align-items: flex-start;">
+                            <div style="flex: 1;">
+                                <textarea id="sqlQuery" class="query-input" placeholder="SELECT * FROM json_data LIMIT 10;"></textarea>
+                                <div id="sqlQueryHint" class="query-hint">Table: <code>json_data</code> <span class="query-hint-sep">|</span> <kbd class="run-shortcut">Ctrl+Enter</kbd> to run</div>
+                                <div style="margin-top: 6px; font-size: 11px; color: var(--text-secondary);">
+                                    <!-- Available Tables Info -->
+                                    <div id="availableTablesInfo" style="display: none; margin-bottom: 8px; padding: 6px 8px; background: var(--bg-tertiary); border-radius: 4px; border-left: 3px solid var(--accent-primary);">
+                                        <div style="font-weight: 600; margin-bottom: 4px;">Available Tables:</div>
+                                        <div id="tablesList" style="font-family: monospace; font-size: 10px;"></div>
+                                    </div>
+
+                                    <details style="cursor: pointer;">
+                                        <summary style="user-select: none;">Examples & Help</summary>
+                                        <div style="margin-top: 8px; padding: 8px; background: var(--bg-tertiary); border-radius: 4px; line-height: 1.6;">
+                                            <div><strong>Basic Queries:</strong></div>
+                                            <div><code>SELECT * FROM json_data LIMIT 10</code> - First 10 rows</div>
+                                            <div><code>SELECT name, email FROM json_data</code> - Specific columns</div>
+                                            <div><code>SELECT COUNT(*) FROM json_data</code> - Count rows</div>
+                                            <div style="margin-top: 8px;"><strong>Filtering:</strong></div>
+                                            <div><code>SELECT * FROM json_data WHERE salary > 90000</code> - Filter by salary</div>
+                                            <div><code>SELECT * FROM json_data WHERE department = 'Engineering'</code> - Filter by text</div>
+                                            <div><code>SELECT * FROM json_data WHERE name LIKE '%son'</code> - Pattern matching</div>
+                                            <div style="margin-top: 8px;"><strong>Aggregations:</strong></div>
+                                            <div><code>SELECT department, AVG(salary) FROM json_data GROUP BY department</code> - Average by group</div>
+                                            <div><code>SELECT department, COUNT(*) FROM json_data GROUP BY department</code> - Count by group</div>
+                                            <div style="margin-top: 8px;"><strong>Sorting:</strong></div>
+                                            <div><code>SELECT * FROM json_data ORDER BY salary DESC</code> - Sort descending</div>
+                                            <div><code>SELECT * FROM json_data ORDER BY name ASC</code> - Sort ascending</div>
+                                            <div id="joinExamples" style="display: none; margin-top: 8px;">
+                                                <div><strong>Joins (for hierarchical data):</strong></div>
+                                                <div><code id="joinExample1"></code></div>
+                                                <div><code id="joinExample2"></code></div>
+                                            </div>
+                                        </div>
+                                    </details>
+                                </div>
+                            </div>
+                            <button class="btn-primary" onclick="executeSQLQuery()" title="Execute query (Ctrl+Enter)" style="height: auto; padding: 8px 12px;">Execute</button>
+                        </div>
+                    </div>
+
+                    <!-- JSONPath Query Interface -->
+                    <div id="jsonpathSection" class="query-mode-section hide">
+                        <div style="display: flex; gap: 6px; margin-bottom: 8px; align-items: flex-start;">
+                            <div style="flex: 1;">
+                                <textarea id="jsonpathQuery" class="query-input" placeholder="$.users[?(@.salary > 90000)]"></textarea>
+                                <div id="jsonpathQueryHint" class="query-hint">Runs on the original JSON, starting from <code>$</code> <span class="query-hint-sep">|</span> <kbd class="run-shortcut">Ctrl+Enter</kbd> to run</div>
+                                <div style="margin-top: 6px; font-size: 11px; color: var(--text-secondary);">
+                                    <details style="cursor: pointer;">
+                                        <summary style="user-select: none;">Examples & Help</summary>
+                                        <div style="margin-top: 8px; padding: 8px; background: var(--bg-tertiary); border-radius: 4px; line-height: 1.6;">
+                                            <div><code>$.users[*]</code> - All users</div>
+                                            <div><code>$..name</code> - All name properties (deep scan)</div>
+                                            <div><code>$.users[0]</code> - First user</div>
+                                            <div><code>$.users[-1]</code> - Last user</div>
+                                            <div><code>$.users[0:3]</code> - First 3 users</div>
+                                            <div><code>$.users[?(@.salary > 90000)]</code> - Filter by salary</div>
+                                            <div><code>$.users[?(@.department === 'Engineering')]</code> - Filter by department</div>
+                                            <div><code>$.users[*].name</code> - All user names</div>
+                                        </div>
+                                    </details>
+                                </div>
+                            </div>
+                            <button class="btn-primary" onclick="executeJSONPathQuery()" title="Execute query (Ctrl+Enter)" style="height: auto; padding: 8px 12px;">Execute</button>
+                        </div>
+                    </div>
+
+                    <!-- Query Error Display -->
+                    <div id="queryError" class="hide" style="color: #ff4444; background: rgba(255, 68, 68, 0.1); padding: 8px 12px; margin-bottom: 8px; border-radius: 4px; font-size: 12px; border-left: 3px solid #ff4444;"></div>
+
+                    <!-- Query Result Display -->
+                    <div id="queryResult" class="query-result hide">
+                        <div style="display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 8px; padding: 8px; background: var(--bg-tertiary); border-radius: 4px;">
+                            <button class="btn-secondary" onclick="exportQueryToCSV()" title="Download query results as CSV file">📥 CSV</button>
+                            <button class="btn-secondary" onclick="exportQueryToJSON()" title="Download query results as JSON file">📥 JSON</button>
+                            <button class="btn-secondary" onclick="copyQueryAsJSON()" title="Copy query results JSON to clipboard">📋 Copy JSON</button>
+                            <button class="btn-secondary" onclick="copyQueryAsMarkdown()" title="Copy query results Markdown table to clipboard">📋 Copy Markdown</button>
+                        </div>
+                        <div id="resultContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div style="font-size: 11px; color: var(--text-secondary);">
+                <a href="https://github.com/dinesh-it/queryjson" target="_blank" style="color: var(--accent-primary); text-decoration: none;">View on GitHub</a>
+                |
+                <a href="https://github.com/dinesh-it/queryjson/issues" target="_blank" style="color: var(--accent-primary); text-decoration: none;">Report Issues</a>
+                |
+                <a href="mailto:support@queryjson.com" style="color: var(--accent-primary); text-decoration: none;">Contact</a>
+                |
+                <a href="https://github.com/dinesh-it/queryjson/blob/main/docs/ROADMAP.md" target="_blank" style="color: var(--accent-primary); text-decoration: none;">Roadmap</a>
+                |
+                <a href="https://github.com/dinesh-it/queryjson/blob/main/LICENSE" target="_blank" style="color: var(--accent-primary); text-decoration: none;">MIT License</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="loading-spinner">⚙</div>
+            <div class="loading-text">Processing...</div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/app.min.js?v=821ed9a6"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').then(registration => {
+                    console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                }, err => {
+                    console.log('ServiceWorker registration failed: ', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>

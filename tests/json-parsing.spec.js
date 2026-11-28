@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 
 test.describe('JSON Parsing', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/app/?example=sample');
     await expect(page.locator('h1').first()).toBeVisible();
   });
 

@@ -26,7 +26,7 @@
     "display": "standalone",
     "orientation": "any",
     "scope": "/",
-    "start_url": "/",
+    "start_url": "/app/",
     "categories": ["utilities", "productivity", "developer tools"],
     "screenshots": []
 }

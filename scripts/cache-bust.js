@@ -10,7 +10,7 @@ const crypto = require('crypto');
 const path = require('path');
 
 // Configuration
-const HTML_FILE = path.join(__dirname, '../index.html');
+const HTML_FILE = path.join(__dirname, '../app/index.html');
 const FILES_TO_HASH = [
     { path: 'static/js/app.min.js', pattern: /static\/js\/app\.min\.js(\?v=[^"]+)?/g },
     { path: 'static/css/styles.min.css', pattern: /static\/css\/styles\.min\.css(\?v=[^"]+)?/g }

@@ -8,6 +8,9 @@
 /
   Cache-Control: no-cache, no-store, must-revalidate
 
+/app/
+  Cache-Control: no-cache, no-store, must-revalidate
+
 # Versioned static assets - cache aggressively (1 year)
 # These have version hashes in URLs so safe to cache long-term
 /static/js/*.min.js

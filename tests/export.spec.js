@@ -6,7 +6,7 @@ test.describe('Export Functionality', () => {
     // Grant clipboard permissions
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 
-    await page.goto('/');
+    await page.goto('/app/?example=sample');
     await expect(page.locator('h1').first()).toBeVisible();
 
     // Parse the default JSON data
@@ -203,16 +203,12 @@ test.describe('Export Functionality', () => {
   });
 
   test('should handle empty data copy gracefully', async ({ page }) => {
-    // Clear the input
-    await page.fill('#jsonInput', '');
-    await page.click('button:has-text("Clear")');
-
-    await page.waitForTimeout(1000);
+    // Start from the empty app so the sample data's background DB load can't overwrite the message
+    await page.goto('/app/');
+    await expect(page.locator('#jsonInput')).toHaveValue('');
 
     // Try to copy markdown
     await page.click('button:has-text("📋 Copy Markdown")');
-
-    await page.waitForTimeout(1000);
 
     // Should show error message
     const statusMessage = page.locator('#detailsStatusMessage');

@@ -6,7 +6,7 @@ test.describe('Query Export Functionality', () => {
     // Grant clipboard permissions
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 
-    await page.goto('/');
+    await page.goto('/app/?example=sample');
     await expect(page.locator('h1').first()).toBeVisible();
 
     // Parse the default JSON data

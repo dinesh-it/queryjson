@@ -1,721 +1,956 @@
 <!DOCTYPE html>
 <html lang="en">
-   <head>
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Cache Control - Prevent browser caching of HTML -->
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-
-    <!-- Primary Meta Tags -->
-    <title>QueryJSON - Free Online JSON, XML, CSV Converter & SQL Query Tool</title>
-    <meta name="title" content="QueryJSON - Free Online JSON, XML, CSV Converter & SQL Query Tool">
-    <meta name="description" content="Free online tool to convert, query, and analyze JSON, XML, and CSV data. Transform data to interactive tables, run SQL queries with PostgreSQL, apply filters, and export results. No signup required, 100% browser-based and secure.">
-    <meta name="keywords" content="json viewer, json formatter, json to table, xml to json, csv to json, json converter, xml converter, csv converter, sql query tool, json parser, online json editor, json explorer, data converter, postgresql query, pglite, jsonpath query, free json tool, data analysis tool, json validator, csv parser, xml parser">
+    <title>QueryJSON - Query and Convert JSON, XML and CSV in Your Browser, No Uploads</title>
+    <meta name="description" content="Paste JSON, XML or CSV and query it with real PostgreSQL running inside your browser tab, or convert it to CSV, JSON or a Markdown table. Nothing is uploaded. Free and open source.">
     <meta name="author" content="Dinesh D">
     <meta name="robots" content="index, follow">
-    <meta name="language" content="English">
-    <meta name="revisit-after" content="7 days">
-
-    <!-- Canonical URL -->
     <link rel="canonical" href="https://queryjson.com/">
 
-    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://queryjson.com/">
-    <meta property="og:title" content="QueryJSON - Free Online JSON, XML, CSV Converter & SQL Query Tool">
-    <meta property="og:description" content="Free online tool to convert, query, and analyze JSON, XML, and CSV data. Transform data to interactive tables, run SQL queries, apply filters, and export results. 100% browser-based and secure.">
+    <meta property="og:title" content="QueryJSON - Run SQL on your JSON without uploading it">
+    <meta property="og:description" content="Real PostgreSQL in your browser tab. Paste JSON, XML or CSV, query it with SQL, or convert it to CSV, JSON or Markdown. Nothing leaves your device.">
     <meta property="og:image" content="https://queryjson.com/static/images/og-image.png">
     <meta property="og:site_name" content="QueryJSON">
-    <meta property="og:locale" content="en_US">
-
-    <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="https://queryjson.com/">
-    <meta name="twitter:title" content="QueryJSON - Free Online JSON, XML, CSV Converter & SQL Query Tool">
-    <meta name="twitter:description" content="Free online tool to convert, query, and analyze JSON, XML, and CSV data. Transform data to interactive tables, run SQL queries, and export results.">
+    <meta name="twitter:title" content="QueryJSON - Run SQL on your JSON without uploading it">
+    <meta name="twitter:description" content="Real PostgreSQL in your browser tab. Paste JSON, XML or CSV, query it with SQL, or convert it to CSV, JSON or Markdown. Nothing leaves your device.">
     <meta name="twitter:image" content="https://queryjson.com/static/images/twitter-card.png">
-    <meta name="twitter:creator" content="@dineshd">
 
-    <!-- Additional SEO Meta Tags -->
-    <meta name="theme-color" content="#007acc">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="QueryJSON">
-    <meta name="application-name" content="QueryJSON">
-    <meta name="msapplication-TileColor" content="#007acc">
-    <meta name="msapplication-config" content="static/images/browserconfig.xml">
+    <meta name="theme-color" content="#1e1e1e">
+    <link rel="icon" type="image/x-icon" href="/static/images/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/images/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/images/apple-touch-icon.png">
+    <link rel="manifest" href="/static/images/site.webmanifest">
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="static/images/favicon.ico">
-    <link rel="icon" type="image/png" sizes="32x32" href="static/images/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="static/images/favicon-16x16.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="static/images/apple-touch-icon.png">
-    <link rel="manifest" href="static/images/site.webmanifest">
-
-    <!-- PGLite - PostgreSQL in the browser -->
-    <script type="module">
-        import { PGlite } from 'https://cdn.jsdelivr.net/npm/@electric-sql/pglite/dist/index.js';
-        window.PGlite = PGlite;
-    </script>
-
-    <!-- JSONPath library - using a simpler, more reliable library -->
-    <script src="https://cdn.jsdelivr.net/npm/jsonpath@1.1.1/jsonpath.min.js"></script>
-
-    <!-- Structured Data (JSON-LD) for SEO -->
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "QueryJSON",
-        "alternateName": "QueryJSON - JSON XML CSV Converter",
-        "url": "https://queryjson.com",
-        "description": "Free online tool to convert, query, and analyze JSON, XML, and CSV data. Transform data to interactive tables, run SQL queries with PostgreSQL, apply filters, and export results. No signup required, 100% browser-based and secure.",
+        "url": "https://queryjson.com/",
+        "description": "Query JSON, XML and CSV with PostgreSQL running inside your browser. Nothing is uploaded.",
         "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Any (Web-based)",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "author": {
-            "@type": "Person",
-            "name": "Dinesh D",
-            "url": "https://github.com/dinesh-it"
-        },
-        "creator": {
-            "@type": "Person",
-            "name": "Dinesh D",
-            "url": "https://github.com/dinesh-it"
-        },
-        "publisher": {
-            "@type": "Organization",
-            "name": "QueryJSON",
-            "url": "https://queryjson.com"
-        },
-        "softwareVersion": "1.0",
-        "featureList": [
-            "JSON to Table Converter",
-            "XML to JSON Converter",
-            "CSV to JSON Converter",
-            "SQL Query with PostgreSQL (PGLite)",
-            "JSONPath Query Support",
-            "Interactive Data Filtering",
-            "Column Selection and Reordering",
-            "Data Export (CSV, JSON) and Copy (JSON, Markdown)",
-            "100% Client-side Processing",
-            "No Server Upload Required"
-        ],
-        "browserRequirements": "Requires JavaScript. Works with modern browsers (Chrome, Firefox, Safari, Edge).",
-        "screenshot": "https://queryjson.com/static/images/screenshot.png",
-        "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": "4.8",
-            "ratingCount": "150",
-            "bestRating": "5",
-            "worstRating": "1"
-        }
+        "operatingSystem": "Any (web browser)",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": { "@type": "Person", "name": "Dinesh D", "url": "https://github.com/dinesh-it" },
+        "screenshot": "https://queryjson.com/static/images/screenshot.png"
     }
     </script>
-
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "QueryJSON",
-        "applicationCategory": "WebApplication",
-        "operatingSystem": "Web Browser",
-        "offers": {
-            "@type": "Offer",
-            "price": "0"
-        },
-        "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": "4.8",
-            "ratingCount": "150"
-        }
-    }
-    </script>
-
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "What data formats are supported by QueryJSON?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "QueryJSON supports JSON, XML, and CSV formats. The tool automatically detects the format when you paste or upload data."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Is my data secure? Is it sent to a server?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Your data is completely secure. All processing happens entirely in your browser using client-side JavaScript. No data is ever sent to any server or stored anywhere except your browser's memory."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "How do I query my data with SQL?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "After parsing your data, switch to the SQL tab in the QUERY section. Your data is available in a table called json_data. For example: SELECT * FROM json_data WHERE salary > 90000"
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Can I use QueryJSON offline?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "The tool requires an internet connection to load the external libraries (PGLite, JSONPath) on first load. However, once loaded, it can work offline for the duration of your session."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Is QueryJSON free to use?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Yes! QueryJSON is completely free and open-source under the MIT License."
-                }
-            }
+            { "@type": "Question", "name": "Is my data sent to a server?",
+              "acceptedAnswer": { "@type": "Answer", "text": "No. Parsing, filtering and SQL queries all run in your browser tab. Your data stays in the tab's memory and is gone when you close it." } },
+            { "@type": "Question", "name": "How can I check that myself?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Open your browser's developer tools, switch to the Network tab, then paste data and run a query. You will see no requests carrying your data. The full source code is on GitHub." } },
+            { "@type": "Question", "name": "Is it real SQL?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Yes. QueryJSON uses PGlite, which is PostgreSQL compiled to WebAssembly. Your data is loaded into a table called json_data, and you can use WHERE, GROUP BY, JOIN, window functions and the rest of PostgreSQL." } },
+            { "@type": "Question", "name": "Which formats can I load?",
+              "acceptedAnswer": { "@type": "Answer", "text": "JSON, XML and CSV. Paste them or open a file, and the format is detected for you. XML and CSV are converted to JSON first." } },
+            { "@type": "Question", "name": "Does it work offline?",
+              "acceptedAnswer": { "@type": "Answer", "text": "You need a connection the first time, to load the app and the database engine. Once the page has loaded, queries run locally for the rest of the session." } },
+            { "@type": "Question", "name": "How much data can it handle?",
+              "acceptedAnswer": { "@type": "Answer", "text": "It depends on your device's memory, since everything runs on it. Thousands of rows are comfortable. Very large datasets may be slower on less powerful machines." } },
+            { "@type": "Question", "name": "Can I just convert JSON, XML or CSV without writing a query?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Yes. Paste or open your data and click Parse. You can then download it as CSV or JSON, or copy it as JSON or a Markdown table. Nested data is flattened into columns, and only the columns and rows you've selected are exported." } },
+            { "@type": "Question", "name": "Should I use SQL or JSONPath?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Use SQL for counting, grouping, joining and filtering rows: your data is in a table called json_data. Use JSONPath to pull specific values out of the original JSON, especially when it's deeply nested." } },
+            { "@type": "Question", "name": "How do filters work?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Add as many filters as you need, such as contains, equals, greater than or matches regex. A row has to match every filter to be shown, and exports include only the rows that match." } },
+            { "@type": "Question", "name": "Are my queries saved?",
+              "acceptedAnswer": { "@type": "Answer", "text": "No. Nothing is stored, not even your queries, so copy any query you want to keep before closing the tab." } },
+            { "@type": "Question", "name": "How do I report a bug or ask for a feature?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Open an issue on GitHub. Bug reports with a small sample of the data that caused the problem are the easiest to fix." } },
+            { "@type": "Question", "name": "How do I get in touch?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Email support@queryjson.com for questions or feedback. For bugs and feature requests, open a GitHub issue so others can follow along." } },
+            { "@type": "Question", "name": "Is it free?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Yes. QueryJSON is free, needs no account and is open source under the MIT license." } }
         ]
     }
     </script>
 
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-            {
-                "@type": "ListItem",
-                "position": 1,
-                "name": "Home",
-                "item": "https://queryjson.com"
-            },
-            {
-                "@type": "ListItem",
-                "position": 2,
-                "name": "JSON Converter",
-                "item": "https://queryjson.com#json-converter"
-            },
-            {
-                "@type": "ListItem",
-                "position": 3,
-                "name": "XML Converter",
-                "item": "https://queryjson.com#xml-converter"
-            },
-            {
-                "@type": "ListItem",
-                "position": 4,
-                "name": "CSV Converter",
-                "item": "https://queryjson.com#csv-converter"
-            }
-        ]
-    }
-    </script>
+    <style>
+        :root {
+            --bg: #1e1e1e;
+            --bg-raised: #252526;
+            --bg-inset: #181818;
+            --line: #3a3a3c;
+            --text: #e2e2e2;
+            --text-muted: #9a9a9a;
+            --blue: #3794ff;
+            --blue-solid: #0a6fc2;
+            --teal: #4ec9b0;
+            --yellow: #dcdcaa;
+            --orange: #ce9178;
+            --keyword: #569cd6;
+            --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+            --measure: 34rem;
+        }
 
-    <!-- Styles -->
-    <link rel="stylesheet" href="static/css/styles.min.css?v=cef61b8f">
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 1.0625rem;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: var(--blue); }
+        a:hover { color: #6cb2ff; }
+        :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 3px; }
+
+        .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1.25rem; }
+
+        /* Support bar */
+        .support-bar {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+            background: rgba(37, 37, 38, .97); border-top: 1px solid var(--line);
+            box-shadow: 0 -8px 24px rgba(0, 0, 0, .35);
+            font-size: .92rem; color: #c8c8c8;
+        }
+        .support-bar[hidden] { display: none; }
+        .support-bar.at-support { transform: translateY(100%); }
+        .support-bar { transition: transform .2s ease; }
+        @media (prefers-reduced-motion: reduce) { .support-bar { transition: none; } }
+        body.has-support-bar { padding-bottom: 3.5rem; }
+        .support-inner { position: relative; padding-right: 2.75rem; padding-left: 2.75rem; }
+        .support-close {
+            position: absolute; right: .75rem; top: 50%; transform: translateY(-50%);
+            width: 2rem; height: 2rem; border: 0; border-radius: 6px; background: none;
+            color: var(--text-muted); font-size: 1.35rem; line-height: 1; cursor: pointer;
+        }
+        .support-close:hover { color: var(--text); background: var(--bg-hover, #3e3e42); }
+        .support-inner {
+            display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+            gap: .5rem 1rem; padding-top: .55rem; padding-bottom: .55rem; text-align: center;
+        }
+        .support-actions { display: inline-flex; gap: .5rem; }
+        .support-btn {
+            display: inline-flex; align-items: center; gap: .4rem;
+            padding: .3rem .75rem; border-radius: 6px;
+            font-weight: 600; font-size: .88rem; text-decoration: none; line-height: 1.4;
+        }
+        .support-sponsor { background: #21262d; color: #f0f6fc; border: 1px solid #3d444d; }
+        .support-sponsor:hover { background: #292e36; color: #f0f6fc; border-color: #db61a2; }
+
+        /* Support section */
+        .support-btn-lg { padding: .75rem 1.2rem; font-size: 1rem; gap: .55rem; }
+        .nav-links .nav-sponsor { display: inline-flex; align-items: center; gap: .35rem; color: var(--text); }
+        .nav-links .nav-sponsor:hover { color: #f0a6cd; }
+        .support-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 3.5rem; align-items: start; }
+        .support-layout .intro { margin-bottom: 1rem; }
+        .support-scale { margin: 0 0 1rem; color: #c8c8c8; max-width: var(--measure); }
+        .support-layout .support-btn-lg { margin-top: .75rem; }
+        .upkeep { background: var(--bg-raised); border-radius: 10px; padding: 1.75rem; }
+        .upkeep h3 { margin: 0 0 1.25rem; font-size: 1.05rem; }
+        .upkeep dl { margin: 0; display: grid; gap: 1.1rem; }
+        .upkeep dt { font-weight: 600; margin-bottom: .15rem; }
+        .upkeep dd { margin: 0; color: var(--text-muted); font-size: .97rem; }
+
+        /* Nav */
+        .nav {
+            display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+            padding: 1.1rem 0;
+        }
+        .brand {
+            display: flex; align-items: center; gap: .55rem;
+            color: var(--text); text-decoration: none; font-weight: 700; font-size: 1.05rem;
+        }
+        .brand img { width: 22px; height: 22px; }
+        .nav-links { display: flex; align-items: center; gap: 1.4rem; font-size: .95rem; }
+        .nav-links a { color: var(--text-muted); text-decoration: none; }
+        .nav-links a:hover { color: var(--text); }
+        .nav-links .nav-cta { color: var(--text); font-weight: 600; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: .8rem 1.35rem; border-radius: 6px;
+            font: 600 1rem/1 var(--sans); text-decoration: none;
+            border: 1px solid transparent;
+        }
+        .btn-primary { background: var(--blue-solid); color: #fff; }
+        .btn-primary:hover { background: #0b7ad6; color: #fff; }
+        .btn-quiet { color: var(--text); border-color: var(--line); }
+        .btn-quiet:hover { color: var(--text); border-color: var(--text-muted); }
+
+        /* Hero */
+        .hero {
+            display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+            gap: 3.5rem; align-items: center;
+            padding: 3.5rem 0 5rem;
+        }
+        .tagline {
+            margin: 0 0 1rem;
+            color: var(--teal); font-weight: 600; font-size: 1.05rem;
+        }
+        .hero h1 {
+            margin: 0 0 1.25rem;
+            font-size: clamp(2.3rem, 4.6vw, 3.6rem);
+            line-height: 1.05; letter-spacing: -0.025em; font-weight: 800;
+        }
+        .hero .lede { margin: 0 0 2rem; color: #c8c8c8; font-size: 1.2rem; max-width: var(--measure); }
+        .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.75rem; }
+        .assurances {
+            list-style: none; margin: 0; padding: 0;
+            display: flex; flex-wrap: wrap; gap: .4rem 1.4rem;
+            color: var(--text-muted); font-size: .95rem;
+        }
+        .assurances li::before { content: "✓"; color: var(--teal); margin-right: .45rem; font-weight: 700; }
+
+        /* Demo window */
+        .demo {
+            background: var(--bg-inset);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            overflow: hidden;
+            font-family: var(--mono); font-size: .78rem; line-height: 1.55;
+            box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .7);
+        }
+        .demo-pane { padding: .9rem 1.1rem; border-bottom: 1px solid var(--line); }
+        .demo-tag {
+            display: block; margin-bottom: .35rem;
+            font-family: var(--sans); font-size: .78rem; color: var(--text-muted);
+        }
+        .demo pre { margin: 0; white-space: pre; overflow-x: auto; }
+        .k { color: var(--keyword); }
+        .s { color: var(--orange); }
+        .n { color: #b5cea8; }
+        .p { color: #9cdcfe; }
+        .f { color: var(--yellow); }
+        .demo table { border-collapse: collapse; width: 100%; }
+        .demo th, .demo td { text-align: left; padding: .3rem .9rem .3rem 0; white-space: nowrap; }
+        .demo th { color: var(--text-muted); font-weight: 500; border-bottom: 1px solid var(--line); }
+        .demo td.num { color: #b5cea8; }
+        .demo-status {
+            display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+            padding: .6rem 1.1rem; background: #0e3a5c;
+            font-family: var(--sans); font-size: .8rem; color: #d6e9fb;
+        }
+        .demo-status strong { color: #fff; }
+
+        /* Sections */
+        section.block { padding: 4.5rem 0; border-top: 1px solid var(--line); }
+        .block h2 {
+            margin: 0 0 .75rem;
+            font-size: clamp(1.6rem, 3vw, 2.15rem); line-height: 1.15; letter-spacing: -0.015em;
+        }
+        .block .intro { margin: 0 0 2.5rem; color: var(--text-muted); max-width: var(--measure); }
+
+        /* Steps (a real sequence) */
+        .steps {
+            list-style: none; margin: 0; padding: 0; counter-reset: step;
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem;
+        }
+        .steps li { counter-increment: step; }
+        .steps li::before {
+            content: counter(step);
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 2rem; height: 2rem; margin-bottom: .9rem;
+            border-radius: 50%; border: 1px solid var(--blue); color: var(--blue);
+            font-weight: 700; font-size: .95rem;
+        }
+        .steps h3 { margin: 0 0 .4rem; font-size: 1.15rem; }
+        .steps p { margin: 0; color: var(--text-muted); }
+
+        /* Examples: tabbed viewer */
+        .ex-tabs {
+            display: flex; gap: .25rem; overflow-x: auto;
+            border-bottom: 1px solid var(--line); margin-bottom: 2rem;
+        }
+        .ex-tabs button {
+            flex: none; background: none; border: 0; border-bottom: 2px solid transparent;
+            padding: .75rem 1rem; margin-bottom: -1px;
+            font: 500 .98rem var(--sans); color: var(--text-muted); cursor: pointer;
+        }
+        .ex-tabs button:hover { color: var(--text); }
+        .ex-tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--blue); }
+        .ex-panel {
+            display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+            gap: 3rem; align-items: start;
+        }
+        .ex-panel[hidden] { display: none; }
+        .ex-copy h3 { margin: 0 0 .75rem; font-size: 1.35rem; line-height: 1.25; }
+        .ex-copy p { margin: 0 0 1.5rem; color: #c8c8c8; max-width: var(--measure); }
+        .ex-copy code {
+            font-family: var(--mono); font-size: .88em;
+            background: var(--bg-raised); padding: .1em .35em; border-radius: 4px; color: var(--yellow);
+        }
+        .ex-panel + .ex-panel { margin-top: 3rem; }
+        .ex.tabbed .ex-panel { margin-top: 0; }
+
+        /* Convert */
+        .convert { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 3.5rem; align-items: center; }
+        .convert .intro { margin-bottom: 1rem; }
+        .convert-note { margin: 0 0 1.75rem; color: #c8c8c8; max-width: var(--measure); }
+        .convert-map {
+            display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 1.5rem;
+            background: var(--bg-inset); border: 1px solid var(--line); border-radius: 10px; padding: 1.75rem;
+        }
+        .convert-col h3 { margin: 0 0 .9rem; font-size: .9rem; font-weight: 500; color: var(--text-muted); }
+        .convert-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+        .convert-col li { color: var(--text-muted); font-size: .95rem; line-height: 1.4; }
+        .fmt {
+            display: inline-block; min-width: 5.6rem; margin-right: .5rem; padding: .3rem .6rem;
+            border: 1px solid var(--line); border-radius: 5px; background: var(--bg-raised);
+            font-family: var(--mono); font-size: .85rem; color: var(--yellow); text-align: center;
+        }
+        .convert-arrow { color: var(--blue); }
+        .conversions {
+            list-style: none; margin: 2.5rem 0 0; padding: 0;
+            display: flex; flex-wrap: wrap; gap: .5rem;
+        }
+        .conversions li {
+            padding: .35rem .8rem; border: 1px solid var(--line); border-radius: 999px;
+            font-size: .9rem; color: var(--text-muted);
+        }
+
+        /* Features: definition list, two columns */
+        .features {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 2rem 4rem; margin: 0;
+        }
+        .features dt { font-weight: 700; font-size: 1.05rem; margin-bottom: .3rem; }
+        .features dd { margin: 0; color: var(--text-muted); max-width: var(--measure); }
+        .features code, .faq code, .privacy code {
+            font-family: var(--mono); font-size: .88em;
+            background: var(--bg-raised); padding: .1em .35em; border-radius: 4px; color: var(--yellow);
+        }
+
+        /* Privacy */
+        .privacy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3.5rem; align-items: start; }
+        .privacy p { max-width: var(--measure); color: #c8c8c8; }
+        .verify {
+            background: var(--bg-raised); border-left: 3px solid var(--teal);
+            border-radius: 0 8px 8px 0; padding: 1.5rem 1.75rem;
+        }
+        .verify h3 { margin: 0 0 .75rem; font-size: 1.1rem; }
+        .verify ol { margin: 0; padding-left: 1.2rem; color: #c8c8c8; }
+        .verify li + li { margin-top: .45rem; }
+
+        /* Use cases */
+        .uses { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 4rem; }
+        .uses li { padding-left: 1.1rem; position: relative; color: #c8c8c8; max-width: var(--measure); }
+        .uses li::before { content: ""; position: absolute; left: 0; top: .7em; width: 6px; height: 6px; background: var(--blue); border-radius: 50%; }
+        .uses strong { color: var(--text); }
+
+        /* Comparison */
+        .compare-wrap { overflow-x: auto; }
+        .compare { border-collapse: collapse; width: 100%; min-width: 34rem; font-size: 1rem; }
+        .compare th, .compare td { padding: .9rem 1rem; text-align: left; border-bottom: 1px solid var(--line); }
+        .compare thead th { color: var(--text-muted); font-weight: 500; font-size: .92rem; }
+        .compare thead th.us { color: var(--text); font-weight: 700; }
+        .compare tbody th { font-weight: 500; color: #c8c8c8; }
+        .compare td.us { color: var(--teal); font-weight: 600; background: rgba(78, 201, 176, .06); }
+        .compare td { color: var(--text-muted); }
+
+        /* FAQ */
+        .faq { max-width: 46rem; }
+        .faq details { border-bottom: 1px solid var(--line); }
+        .faq summary {
+            cursor: pointer; list-style: none;
+            padding: 1.1rem 2rem 1.1rem 0; position: relative;
+            font-weight: 600; font-size: 1.05rem;
+        }
+        .faq summary::-webkit-details-marker { display: none; }
+        .faq summary::after {
+            content: "+"; position: absolute; right: .25rem; top: 50%; transform: translateY(-50%);
+            color: var(--text-muted); font-size: 1.4rem; font-weight: 400;
+        }
+        .faq details[open] summary::after { content: "−"; }
+        .faq details p { margin: 0 0 1.2rem; color: #c8c8c8; max-width: var(--measure); }
+
+        /* Closing CTA */
+        .closing { text-align: left; }
+        .closing p { color: var(--text-muted); margin: 0 0 1.75rem; max-width: var(--measure); }
+
+        /* Footer */
+        footer { border-top: 1px solid var(--line); padding: 2.5rem 0 3rem; color: var(--text-muted); font-size: .92rem; }
+        .footer-row { display: flex; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+        .footer-links { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; }
+        .footer-links a { color: var(--text-muted); text-decoration: none; }
+        .footer-links a:hover { color: var(--text); }
+
+        @media (max-width: 900px) {
+            .hero { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding: 2rem 0 3.5rem; }
+            .privacy { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+            .ex-panel { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+            .support-layout { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+            .convert { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+            .steps { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+        }
+        @media (max-width: 720px) {
+            .features, .uses { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+            .convert-map { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1.25rem; }
+            .convert-arrow { transform: rotate(90deg); justify-self: start; margin-left: 2rem; }
+            .nav-links a:not(.nav-cta):not(.nav-sponsor) { display: none; }
+            section.block { padding: 3.25rem 0; }
+            .wrap { padding: 0 1rem; }
+            .demo { font-size: .76rem; }
+            .support-inner { padding: .5rem 2.75rem; font-size: .88rem; }
+            body.has-support-bar { padding-bottom: 6.5rem; }
+        }
+    </style>
 </head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1><img src="static/images/favicon-32x32.png" alt="QueryJSON" style="vertical-align: middle; margin-right: 8px; width: 20px; height: 20px;"> QueryJSON</h1>
-            <div class="header-links">
-                <a href="#" onclick="openHelpModal(event); return false;" class="header-link">About</a>
-                <a href="#" onclick="openFAQModal(event); return false;" class="header-link">FAQ</a>
+<body class="has-support-bar">
+    <div class="wrap">
+        <nav class="nav" aria-label="Main">
+            <a class="brand" href="/"><img src="/static/images/favicon-32x32.png" alt=""> QueryJSON</a>
+            <div class="nav-links">
+                <a href="#how">How it works</a>
+                <a href="#examples">Examples</a>
+                <a href="#privacy">Privacy</a>
+                <a href="#faq">FAQ</a>
+                <a href="https://github.com/dinesh-it/queryjson" rel="noopener">GitHub</a>
+                <a class="nav-sponsor" href="#support"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="#db61a2" d="M7.655 14.916v-.001h-.002l-.006-.003-.018-.01a22.066 22.066 0 0 1-3.744-2.584C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.044 5.231-3.886 6.818a22.094 22.094 0 0 1-3.433 2.414 7.152 7.152 0 0 1-.31.17l-.018.01-.008.004a.75.75 0 0 1-.69 0Z"/></svg>Sponsor</a>
+                <a class="nav-cta" href="/app/">Open app</a>
             </div>
-        </div>
+        </nav>
 
-        <div class="section-header">
-            <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px;">
-                <h2 style="margin: 0; font-size: 12px; color: var(--accent-primary); text-transform: uppercase;"><span class="section-icon"></span> INPUT • CHOOSE COLUMNS • FILTER</h2>
-                <button class="toggle-text-btn" id="topSectionToggle" onclick="toggleTopSection()">Hide Section</button>
-            </div>
-        </div>
-
-        <div class="main-grid" id="topSection">
-            <!-- Input Panel -->
-            <div class="panel" style="display: flex; flex-direction: column;">
-                <h2><span class="section-icon"></span> INPUT</h2>
-                <div class="panel-content">
-                    <textarea id="jsonInput" placeholder='Paste JSON, XML, or CSV data here...&#10;&#10;JSON: {"key": "value"}&#10;XML: <root><item>data</item></root>&#10;CSV: name,age,city&#10;     John,30,NYC' style="flex: 1; resize: none;"></textarea>
-
-                    <div style="display: flex; gap: 6px; margin-top: 8px;">
-                        <input type="file" id="fileInput" accept=".json,.xml,.csv,.txt" style="flex: 1; padding: 6px 8px; border: 1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary); border-radius: 4px; font-size: 12px; cursor: pointer;" />
-                        <button class="btn-primary" onclick="parseJSON()">Parse</button>
-                        <button class="btn-secondary" onclick="clearInput()">Clear</button>
-                    </div>
-
-                    <!-- Display Mode Selector (shown for complex nested structures) -->
-                    <div id="displayModeSelector" class="hide" style="margin-top: 12px; padding: 10px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 4px;">
-                        <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; display: flex; align-items: center; gap: 4px;">
-                            <span style="color: var(--accent-primary);">ℹ️</span>
-                            <strong>Complex nested structure detected</strong>
-                        </div>
-                        <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 8px;">
-                            Choose how to display your data:
-                        </div>
-                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                            <label style="flex: 1; min-width: 200px; cursor: pointer; padding: 8px; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 4px; display: flex; align-items: flex-start; gap: 8px; transition: border-color 0.2s;">
-                                <input type="radio" name="displayMode" value="grouped" checked onchange="changeDisplayMode()" style="margin-top: 2px;">
-                                <div>
-                                    <div style="font-size: 12px; font-weight: 500; margin-bottom: 2px;">Group by Array Items</div>
-                                    <div style="font-size: 10px; color: var(--text-secondary); line-height: 1.3;">One row per array element (Meter, ContactMethod). Clean tables with meaningful columns. Recommended.</div>
-                                </div>
-                            </label>
-                            <label style="flex: 1; min-width: 200px; cursor: pointer; padding: 8px; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 4px; display: flex; align-items: flex-start; gap: 8px; transition: border-color 0.2s;">
-                                <input type="radio" name="displayMode" value="flattened" onchange="changeDisplayMode()" style="margin-top: 2px;">
-                                <div>
-                                    <div style="font-size: 12px; font-weight: 500; margin-bottom: 2px;">Fully Flattened</div>
-                                    <div style="font-size: 10px; color: var(--text-secondary); line-height: 1.3;">One row per leaf value with Key1, Key2... columns showing full path. Very detailed.</div>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
+        <header class="hero">
+            <div>
+                <p class="tagline">Built for privacy. Made for easy access.</p>
+                <h1>Run SQL on your JSON without uploading it.</h1>
+                <p class="lede">Paste JSON, XML or CSV and query it with real PostgreSQL that runs inside your browser tab, or convert it to CSV, JSON or a Markdown table. All from your own device browser only. Nothing is sent to a server.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="/app/">Open QueryJSON</a>
+                    <a class="btn btn-quiet" href="https://github.com/dinesh-it/queryjson" rel="noopener">View source on GitHub</a>
                 </div>
+                <ul class="assurances">
+                    <li>No uploads</li>
+                    <li>No install, no account</li>
+                    <li>Free and open source</li>
+                </ul>
             </div>
 
-            <!-- Configuration Panel -->
-            <div class="panel" id="configPanel">
-                <h2><span class="section-icon"></span> CHOOSE COLUMNS</h2>
-
-                <div class="panel-content">
-                    <div id="columnSelector" class="column-selector hide" style="display: flex; flex-direction: column;">
-                        <div class="button-group">
-                            <button class="btn-secondary btn-sm" onclick="selectAllColumns()">All</button>
-                            <button class="btn-secondary btn-sm" onclick="deselectAllColumns()">None</button>
-                        </div>
-                        <div id="columnList" class="column-list" style="max-height: 200px; overflow-y: auto;"></div>
-                    </div>
+            <div class="demo" role="img" aria-label="Example: a JSON list of employees, a SQL query grouping them by department, and the resulting table">
+                <div class="demo-pane">
+                    <span class="demo-tag">Your data (pasted)</span>
+<pre>[
+  { <span class="p">"name"</span>: <span class="s">"Alice"</span>, <span class="p">"department"</span>: <span class="s">"Engineering"</span>, <span class="p">"salary"</span>: <span class="n">95000</span> },
+  { <span class="p">"name"</span>: <span class="s">"Bob"</span>, <span class="p">"department"</span>: <span class="s">"Marketing"</span>, <span class="p">"salary"</span>: <span class="n">75000</span> },
+  { <span class="p">"name"</span>: <span class="s">"Carol"</span>, <span class="p">"department"</span>: <span class="s">"Engineering"</span>, <span class="p">"salary"</span>: <span class="n">98000</span> },
+  …
+]</pre>
                 </div>
-            </div>
-
-            <!-- Filter Panel -->
-            <div class="panel">
-                <h2><span class="section-icon"></span> FILTER</h2>
-                <div class="panel-content">
-                    <div id="filterControls" class="filter-controls hide">
-                        <div id="filterList"></div>
-                        <div style="display: flex; gap: 6px;">
-                            <button class="btn-primary" id="applyFilterBtn" onclick="applyFilters()" style="display: none;">Apply</button>
-                            <button class="btn-secondary" onclick="addFilterRow()">+ Add</button>
-                        </div>
-                    </div>
-
-                    <div class="stats" id="statsContainer" style="display: none;">
-                        <div class="stat-card">
-                            <div class="stat-value" id="statRows">0</div>
-                            <div class="stat-label">Rows</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-value" id="statColumns">0</div>
-                            <div class="stat-label">Cols</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-value" id="statFiltered">0</div>
-                            <div class="stat-label">View</div>
-                        </div>
-                    </div>
-
-                    <div id="detailsStatusMessage" class="status-message"></div>
-
-                    <div id="detailsEmpty" style="color: var(--text-secondary); font-size: 12px; padding: 12px; text-align: center;">
-                        Parse JSON to see details
-                    </div>
+                <div class="demo-pane">
+                    <span class="demo-tag">Your query</span>
+<pre><span class="k">SELECT</span> department, <span class="f">count</span>(*) <span class="k">AS</span> people,
+       <span class="f">round</span>(<span class="f">avg</span>(salary)) <span class="k">AS</span> avg_salary
+<span class="k">FROM</span>   json_data
+<span class="k">GROUP BY</span> department
+<span class="k">ORDER BY</span> avg_salary <span class="k">DESC</span>;</pre>
                 </div>
-            </div>
-        </div>
-
-        <!-- Output Section -->
-        <div class="section-header">
-            <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px;">
-                <h2 style="margin: 0; font-size: 12px; color: var(--accent-primary); text-transform: uppercase;"><span class="section-icon"></span> OUTPUT</h2>
-                <button class="toggle-text-btn" id="outputSectionToggle" onclick="toggleOutputSection()">Hide Section</button>
-            </div>
-        </div>
-
-        <div class="panel" id="outputPanel">
-            <div class="panel-content" id="outputContent">
-                <div class="search-filter-container">
-                    <div class="search-box">
-                        <input type="text" id="searchInput" placeholder="Search..." onkeyup="applySearch()">
-                    </div>
-                    <div class="button-group">
-                        <button class="btn-secondary" onclick="exportToCSV()" title="Download as CSV file">📥 CSV</button>
-                        <button class="btn-secondary" onclick="exportToJSON()" title="Download as JSON file">📥 JSON</button>
-                        <button class="btn-secondary" onclick="copyAsJSON()" title="Copy JSON to clipboard">📋 Copy JSON</button>
-                        <button class="btn-secondary" onclick="copyAsMarkdown()" title="Copy Markdown table to clipboard">📋 Copy Markdown</button>
-                    </div>
-                </div>
-
-                <div id="tableContainer" class="table-wrapper hide">
-                    <table id="dataTable">
-                        <thead id="tableHead"></thead>
-                        <tbody id="tableBody"></tbody>
+                <div class="demo-pane">
+                    <span class="demo-tag">Result</span>
+                    <table>
+                        <thead><tr><th>department</th><th>people</th><th>avg_salary</th></tr></thead>
+                        <tbody>
+                            <tr><td>Engineering</td><td class="num">3</td><td class="num">95000</td></tr>
+                            <tr><td>Sales</td><td class="num">1</td><td class="num">85000</td></tr>
+                            <tr><td>Marketing</td><td class="num">1</td><td class="num">75000</td></tr>
+                        </tbody>
                     </table>
                 </div>
-
-                <div id="noData" class="no-data hide">
-                    <p>No data. Parse JSON to start.</p>
+                <div class="demo-status">
+                    <span>PostgreSQL running in this tab</span>
+                    <span>Data sent to servers: <strong>0 bytes</strong></span>
                 </div>
             </div>
-        </div>
+        </header>
+    </div>
 
-        <!-- Query Section -->
-        <div class="section-header">
-            <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px;">
-                <h2 style="margin: 0; font-size: 12px; color: var(--accent-primary); text-transform: uppercase;"><span class="section-icon"></span> QUERY</h2>
-                <button class="toggle-text-btn" id="querySectionToggle" onclick="toggleQuerySection()">Hide Section</button>
-            </div>
-        </div>
-
-        <div class="panel" style="min-height: 50px;" id="queryPanel">
-            <div class="panel-content" id="queryContent">
-                <div id="pgliteNotReady" style="text-align: center; color: var(--text-secondary); padding: 12px; font-size: 12px;">
-                    Parse JSON to enable queries
-                </div>
-
-                <div id="querySection" class="hide">
-                    <!-- Query Mode Selector -->
-                    <div style="display: flex; gap: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
-                        <button class="query-mode-btn active" onclick="switchQueryMode('sql')" data-mode="sql">SQL</button>
-                        <button class="query-mode-btn" onclick="switchQueryMode('jsonpath')" data-mode="jsonpath">JSONPath</button>
-                    </div>
-
-                    <!-- SQL Query Interface -->
-                    <div id="sqlSection" class="query-mode-section">
-                        <div style="display: flex; gap: 6px; margin-bottom: 8px; align-items: flex-start;">
-                            <div style="flex: 1;">
-                                <textarea id="sqlQuery" class="query-input" placeholder="SELECT * FROM json_data LIMIT 10;"></textarea>
-                                <div style="margin-top: 6px; font-size: 11px; color: var(--text-secondary);">
-                                    <!-- Available Tables Info -->
-                                    <div id="availableTablesInfo" style="display: none; margin-bottom: 8px; padding: 6px 8px; background: var(--bg-tertiary); border-radius: 4px; border-left: 3px solid var(--accent-primary);">
-                                        <div style="font-weight: 600; margin-bottom: 4px;">Available Tables:</div>
-                                        <div id="tablesList" style="font-family: monospace; font-size: 10px;"></div>
-                                    </div>
-
-                                    <details style="cursor: pointer;">
-                                        <summary style="user-select: none;">Examples & Help</summary>
-                                        <div style="margin-top: 8px; padding: 8px; background: var(--bg-tertiary); border-radius: 4px; line-height: 1.6;">
-                                            <div><strong>Basic Queries:</strong></div>
-                                            <div><code>SELECT * FROM json_data LIMIT 10</code> - First 10 rows</div>
-                                            <div><code>SELECT name, email FROM json_data</code> - Specific columns</div>
-                                            <div><code>SELECT COUNT(*) FROM json_data</code> - Count rows</div>
-                                            <div style="margin-top: 8px;"><strong>Filtering:</strong></div>
-                                            <div><code>SELECT * FROM json_data WHERE salary > 90000</code> - Filter by salary</div>
-                                            <div><code>SELECT * FROM json_data WHERE department = 'Engineering'</code> - Filter by text</div>
-                                            <div><code>SELECT * FROM json_data WHERE name LIKE '%son'</code> - Pattern matching</div>
-                                            <div style="margin-top: 8px;"><strong>Aggregations:</strong></div>
-                                            <div><code>SELECT department, AVG(salary) FROM json_data GROUP BY department</code> - Average by group</div>
-                                            <div><code>SELECT department, COUNT(*) FROM json_data GROUP BY department</code> - Count by group</div>
-                                            <div style="margin-top: 8px;"><strong>Sorting:</strong></div>
-                                            <div><code>SELECT * FROM json_data ORDER BY salary DESC</code> - Sort descending</div>
-                                            <div><code>SELECT * FROM json_data ORDER BY name ASC</code> - Sort ascending</div>
-                                            <div id="joinExamples" style="display: none; margin-top: 8px;">
-                                                <div><strong>Joins (for hierarchical data):</strong></div>
-                                                <div><code id="joinExample1"></code></div>
-                                                <div><code id="joinExample2"></code></div>
-                                            </div>
-                                        </div>
-                                    </details>
-                                </div>
-                            </div>
-                            <button class="btn-primary" onclick="executeSQLQuery()" title="Execute query (Ctrl+Enter)" style="height: auto; padding: 8px 12px;">Execute</button>
-                        </div>
-                    </div>
-
-                    <!-- JSONPath Query Interface -->
-                    <div id="jsonpathSection" class="query-mode-section hide">
-                        <div style="display: flex; gap: 6px; margin-bottom: 8px; align-items: flex-start;">
-                            <div style="flex: 1;">
-                                <textarea id="jsonpathQuery" class="query-input" placeholder="$.users[?(@.salary > 90000)]"></textarea>
-                                <div style="margin-top: 6px; font-size: 11px; color: var(--text-secondary);">
-                                    <details style="cursor: pointer;">
-                                        <summary style="user-select: none;">Examples & Help</summary>
-                                        <div style="margin-top: 8px; padding: 8px; background: var(--bg-tertiary); border-radius: 4px; line-height: 1.6;">
-                                            <div><code>$.users[*]</code> - All users</div>
-                                            <div><code>$..name</code> - All name properties (deep scan)</div>
-                                            <div><code>$.users[0]</code> - First user</div>
-                                            <div><code>$.users[-1]</code> - Last user</div>
-                                            <div><code>$.users[0:3]</code> - First 3 users</div>
-                                            <div><code>$.users[?(@.salary > 90000)]</code> - Filter by salary</div>
-                                            <div><code>$.users[?(@.department === 'Engineering')]</code> - Filter by department</div>
-                                            <div><code>$.users[*].name</code> - All user names</div>
-                                        </div>
-                                    </details>
-                                </div>
-                            </div>
-                            <button class="btn-primary" onclick="executeJSONPathQuery()" title="Execute query (Ctrl+Enter)" style="height: auto; padding: 8px 12px;">Execute</button>
-                        </div>
-                    </div>
-
-                    <!-- Query Error Display -->
-                    <div id="queryError" class="hide" style="color: #ff4444; background: rgba(255, 68, 68, 0.1); padding: 8px 12px; margin-bottom: 8px; border-radius: 4px; font-size: 12px; border-left: 3px solid #ff4444;"></div>
-
-                    <!-- Query Result Display -->
-                    <div id="queryResult" class="query-result hide">
-                        <div style="display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 8px; padding: 8px; background: var(--bg-tertiary); border-radius: 4px;">
-                            <button class="btn-secondary" onclick="exportQueryToCSV()" title="Download query results as CSV file">📥 CSV</button>
-                            <button class="btn-secondary" onclick="exportQueryToJSON()" title="Download query results as JSON file">📥 JSON</button>
-                            <button class="btn-secondary" onclick="copyQueryAsJSON()" title="Copy query results JSON to clipboard">📋 Copy JSON</button>
-                            <button class="btn-secondary" onclick="copyQueryAsMarkdown()" title="Copy query results Markdown table to clipboard">📋 Copy Markdown</button>
-                        </div>
-                        <div id="resultContent"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- SEO Content Section (Hidden but crawlable) -->
-        <section class="seo-content" style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;">
-            <h1>Free Online JSON, XML, and CSV Converter Tool</h1>
-            <p>QueryJSON is the best free online tool for converting, querying, and analyzing structured data. Whether you need a JSON viewer, XML to JSON converter, or CSV parser, QueryJSON handles it all in your browser without uploading data to any server.</p>
-
-            <h2>Key Features of QueryJSON</h2>
-            <ul>
-                <li><strong>JSON Viewer and Formatter:</strong> Parse, validate, and view JSON data in an interactive table format</li>
-                <li><strong>XML to JSON Converter:</strong> Automatically convert XML data to JSON with proper structure preservation</li>
-                <li><strong>CSV to JSON Converter:</strong> Transform CSV files into JSON format with automatic delimiter detection</li>
-                <li><strong>SQL Query Tool:</strong> Run PostgreSQL queries on your data using PGLite (PostgreSQL in the browser)</li>
-                <li><strong>JSONPath Query Support:</strong> Query nested JSON structures using JSONPath expressions</li>
-                <li><strong>Data Filtering:</strong> Apply multiple filters with various operators (equals, contains, greater than, etc.)</li>
-                <li><strong>Column Management:</strong> Select, reorder, and customize which columns to display</li>
-                <li><strong>Export & Copy:</strong> Download as CSV/JSON or copy as JSON/Markdown to clipboard</li>
-                <li><strong>100% Client-Side:</strong> All processing happens in your browser - no data sent to servers</li>
-                <li><strong>Free and Open Source:</strong> MIT licensed, completely free to use forever</li>
-            </ul>
-
-            <h2>How to Use QueryJSON</h2>
-            <ol>
-                <li>Paste or upload your JSON, XML, or CSV data</li>
-                <li>Click Parse to process your data</li>
-                <li>Select columns to display and apply filters as needed</li>
-                <li>Run SQL or JSONPath queries for advanced analysis</li>
-                <li>Export filtered results in your preferred format</li>
+    <section class="block" id="how">
+        <div class="wrap">
+            <h2>From pasted JSON to answers in three steps</h2>
+            <p class="intro">No database to install, no schema to write. QueryJSON turns your data into a table for you.</p>
+            <ol class="steps">
+                <li>
+                    <h3>Paste or open a file</h3>
+                    <p>Drop in an API response, a log export or a spreadsheet saved as CSV. JSON, XML and CSV are detected automatically.</p>
+                </li>
+                <li>
+                    <h3>See it as a table</h3>
+                    <p>Nested JSON is flattened into rows and columns. Pick the columns you need, reorder them, search and filter.</p>
+                </li>
+                <li>
+                    <h3>Query and export</h3>
+                    <p>Write SQL against the <code style="font-family: var(--mono); color: var(--yellow);">json_data</code> table, or use JSONPath. Download the result as CSV or JSON, or copy it as Markdown.</p>
+                </li>
             </ol>
+        </div>
+    </section>
 
-            <h2>Why Choose QueryJSON?</h2>
-            <p><strong>Privacy First:</strong> Unlike other online converters, QueryJSON processes all data entirely in your browser. Your sensitive data never leaves your computer, making it perfect for confidential information.</p>
-            <p><strong>No Sign-Up Required:</strong> Start using QueryJSON immediately without creating an account or providing any personal information.</p>
-            <p><strong>Developer Friendly:</strong> Built by developers for developers. Support for SQL queries, JSONPath, and multiple data formats makes it the perfect tool for data analysis and debugging.</p>
-            <p><strong>Fast and Efficient:</strong> Handle thousands of rows efficiently with our optimized data processing engine.</p>
+    <section class="block" id="examples">
+        <div class="wrap">
+            <h2>Examples you can run in one click</h2>
+            <p class="intro">Real tasks with sample data. Each one opens in the app with the data loaded and the query already run, so you can change it and try your own.</p>
 
-            <h2>Common Use Cases</h2>
-            <ul>
-                <li>Convert API responses from JSON to table format for easier reading</li>
-                <li>Transform XML data from legacy systems to JSON for modern applications</li>
-                <li>Parse and analyze CSV exports from databases or spreadsheets</li>
-                <li>Debug JSON data structures with the interactive viewer</li>
-                <li>Run SQL queries on JSON data without setting up a database</li>
-                <li>Filter and export specific data subsets from large datasets</li>
-                <li>Validate JSON syntax and structure</li>
-                <li>Convert between data formats for data migration projects</li>
-            </ul>
+            <div class="ex">
+                <div class="ex-tabs" role="tablist" aria-label="Examples">
+                    <button role="tab" id="tab-api" aria-controls="ex-api" aria-selected="true">Nested API response</button>
+                    <button role="tab" id="tab-csv" aria-controls="ex-csv" aria-selected="false" tabindex="-1">CSV export</button>
+                    <button role="tab" id="tab-logs" aria-controls="ex-logs" aria-selected="false" tabindex="-1">JSON logs</button>
+                    <button role="tab" id="tab-xml" aria-controls="ex-xml" aria-selected="false" tabindex="-1">XML feed</button>
+                    <button role="tab" id="tab-jsonpath" aria-controls="ex-jsonpath" aria-selected="false" tabindex="-1">JSONPath</button>
+                </div>
 
-            <h2>Supported Data Formats</h2>
-            <h3>JSON (JavaScript Object Notation)</h3>
-            <p>QueryJSON supports all valid JSON formats including nested objects, arrays, and complex data structures. Use our JSON viewer to visualize and query your data.</p>
+                <div class="ex-panel" role="tabpanel" id="ex-api" aria-labelledby="tab-api">
+                    <div class="ex-copy">
+                        <h3>Who are my best customers?</h3>
+                        <p>An orders API returns nested JSON. QueryJSON flattens <code>customer.name</code> into its own column, so you can group by it. Nested column names need double quotes in SQL.</p>
+                        <a class="btn btn-primary" href="/app/?example=api-orders">Run this example</a>
+                    </div>
+                    <div class="demo">
+                        <div class="demo-pane"><span class="demo-tag">Data</span>
+<pre>{ <span class="p">"orders"</span>: [
+  { <span class="p">"id"</span>: <span class="s">"A-1001"</span>, <span class="p">"status"</span>: <span class="s">"paid"</span>, <span class="p">"total"</span>: <span class="n">129.90</span>,
+    <span class="p">"customer"</span>: { <span class="p">"name"</span>: <span class="s">"Priya Shah"</span>, <span class="p">"country"</span>: <span class="s">"IN"</span> } },
+  …
+]}</pre></div>
+                        <div class="demo-pane"><span class="demo-tag">Query</span>
+<pre><span class="k">SELECT</span> <span class="s">"customer.name"</span> <span class="k">AS</span> customer,
+       <span class="f">count</span>(*) <span class="k">AS</span> orders, <span class="f">sum</span>(total) <span class="k">AS</span> spent
+<span class="k">FROM</span> json_data
+<span class="k">WHERE</span> status = <span class="s">'paid'</span>
+<span class="k">GROUP BY</span> <span class="s">"customer.name"</span>
+<span class="k">ORDER BY</span> spent <span class="k">DESC</span>;</pre></div>
+                        <div class="demo-pane"><span class="demo-tag">Result</span>
+                            <table><thead><tr><th>customer</th><th>orders</th><th>spent</th></tr></thead>
+                            <tbody><tr><td>Priya Shah</td><td class="num">2</td><td class="num">370.4</td></tr>
+                            <tr><td>Lena Ortiz</td><td class="num">2</td><td class="num">175.24</td></tr></tbody></table>
+                        </div>
+                    </div>
+                </div>
 
-            <h3>XML (Extensible Markup Language)</h3>
-            <p>Convert XML to JSON automatically. Our parser handles XML attributes, nested elements, and converts them to a clean JSON structure.</p>
+                <div class="ex-panel" role="tabpanel" id="ex-csv" aria-labelledby="tab-csv">
+                    <div class="ex-copy">
+                        <h3>Which region sells the most?</h3>
+                        <p>Paste a CSV export straight from a spreadsheet or database. Numbers are detected automatically, so you can do maths on them right away.</p>
+                        <a class="btn btn-primary" href="/app/?example=csv-sales">Run this example</a>
+                    </div>
+                    <div class="demo">
+                        <div class="demo-pane"><span class="demo-tag">Data</span>
+<pre>date,region,product,units,unit_price
+2026-01-05,North,Keyboard,12,49.5
+2026-01-05,South,Mouse,30,19.9
+2026-01-12,North,Monitor,4,229
+…</pre></div>
+                        <div class="demo-pane"><span class="demo-tag">Query</span>
+<pre><span class="k">SELECT</span> region, <span class="f">sum</span>(units) <span class="k">AS</span> units,
+       <span class="f">round</span>(<span class="f">sum</span>(units * unit_price), <span class="n">2</span>) <span class="k">AS</span> revenue
+<span class="k">FROM</span> json_data
+<span class="k">GROUP BY</span> region
+<span class="k">ORDER BY</span> revenue <span class="k">DESC</span>;</pre></div>
+                        <div class="demo-pane"><span class="demo-tag">Result</span>
+                            <table><thead><tr><th>region</th><th>units</th><th>revenue</th></tr></thead>
+                            <tbody><tr><td>South</td><td class="num">36</td><td class="num">1971.00</td></tr>
+                            <tr><td>North</td><td class="num">34</td><td class="num">1868.20</td></tr>
+                            <tr><td>West</td><td class="num">33</td><td class="num">893.50</td></tr></tbody></table>
+                        </div>
+                    </div>
+                </div>
 
-            <h3>CSV (Comma-Separated Values)</h3>
-            <p>Import CSV files with automatic delimiter detection (comma, semicolon, or tab). The first row is treated as headers, and numeric values are automatically typed.</p>
+                <div class="ex-panel" role="tabpanel" id="ex-logs" aria-labelledby="tab-logs">
+                    <div class="ex-copy">
+                        <h3>Which service is failing, and how slow is it?</h3>
+                        <p>Load JSON log entries and summarise them with PostgreSQL features like <code>FILTER</code>, which a plain search box can't do.</p>
+                        <a class="btn btn-primary" href="/app/?example=json-logs">Run this example</a>
+                    </div>
+                    <div class="demo">
+                        <div class="demo-pane"><span class="demo-tag">Data</span>
+<pre>[
+  { <span class="p">"level"</span>: <span class="s">"error"</span>, <span class="p">"service"</span>: <span class="s">"checkout"</span>, <span class="p">"latency_ms"</span>: <span class="n">2300</span>,
+    <span class="p">"message"</span>: <span class="s">"payment gateway timeout"</span>, <span class="p">"time"</span>: <span class="s">"…"</span> },
+  …
+]</pre></div>
+                        <div class="demo-pane"><span class="demo-tag">Query</span>
+<pre><span class="k">SELECT</span> service,
+       <span class="f">count</span>(*) <span class="k">FILTER</span> (<span class="k">WHERE</span> level = <span class="s">'error'</span>) <span class="k">AS</span> errors,
+       <span class="f">round</span>(<span class="f">avg</span>(latency_ms)) <span class="k">AS</span> avg_latency_ms,
+       <span class="f">max</span>(latency_ms) <span class="k">AS</span> slowest_ms
+<span class="k">FROM</span> json_data
+<span class="k">GROUP BY</span> service
+<span class="k">ORDER BY</span> errors <span class="k">DESC</span>;</pre></div>
+                        <div class="demo-pane"><span class="demo-tag">Result</span>
+                            <table><thead><tr><th>service</th><th>errors</th><th>avg_latency_ms</th><th>slowest_ms</th></tr></thead>
+                            <tbody><tr><td>checkout</td><td class="num">2</td><td class="num">1090</td><td class="num">2300</td></tr>
+                            <tr><td>search</td><td class="num">1</td><td class="num">580</td><td class="num">950</td></tr>
+                            <tr><td>auth</td><td class="num">0</td><td class="num">323</td><td class="num">600</td></tr></tbody></table>
+                        </div>
+                    </div>
+                </div>
 
-            <h2>Advanced Features</h2>
-            <h3>SQL Queries with PostgreSQL</h3>
-            <p>Run full PostgreSQL queries on your data using PGLite. Your data is loaded into a table called 'json_data' where you can perform SELECT, WHERE, JOIN, GROUP BY, and other SQL operations.</p>
+                <div class="ex-panel" role="tabpanel" id="ex-xml" aria-labelledby="tab-xml">
+                    <div class="ex-copy">
+                        <h3>Turn an XML feed into a table</h3>
+                        <p>XML is converted to JSON and then to rows, one per repeated element. Values from XML arrive as text, so cast them with <code>::numeric</code> when you need numbers.</p>
+                        <a class="btn btn-primary" href="/app/?example=xml-catalog">Run this example</a>
+                    </div>
+                    <div class="demo">
+                        <div class="demo-pane"><span class="demo-tag">Data</span>
+<pre>&lt;<span class="k">catalog</span>&gt;
+  &lt;<span class="k">book</span>&gt;&lt;<span class="k">title</span>&gt;Dune&lt;/<span class="k">title</span>&gt;&lt;<span class="k">genre</span>&gt;Sci-fi&lt;/<span class="k">genre</span>&gt;
+        &lt;<span class="k">price</span>&gt;9.99&lt;/<span class="k">price</span>&gt;&lt;<span class="k">year</span>&gt;1965&lt;/<span class="k">year</span>&gt;&lt;/<span class="k">book</span>&gt;
+  …
+&lt;/<span class="k">catalog</span>&gt;</pre></div>
+                        <div class="demo-pane"><span class="demo-tag">Query</span>
+<pre><span class="k">SELECT</span> <span class="s">"book.genre"</span> <span class="k">AS</span> genre, <span class="f">count</span>(*) <span class="k">AS</span> books,
+       <span class="f">min</span>(<span class="s">"book.price"</span>::<span class="k">numeric</span>) <span class="k">AS</span> cheapest,
+       <span class="f">min</span>(<span class="s">"book.year"</span>::<span class="k">int</span>) <span class="k">AS</span> oldest
+<span class="k">FROM</span> json_data
+<span class="k">GROUP BY</span> <span class="s">"book.genre"</span>
+<span class="k">ORDER BY</span> genre;</pre></div>
+                        <div class="demo-pane"><span class="demo-tag">Result</span>
+                            <table><thead><tr><th>genre</th><th>books</th><th>cheapest</th><th>oldest</th></tr></thead>
+                            <tbody><tr><td>Fantasy</td><td class="num">2</td><td class="num">7.99</td><td class="num">1937</td></tr>
+                            <tr><td>Sci-fi</td><td class="num">2</td><td class="num">8.49</td><td class="num">1965</td></tr>
+                            <tr><td>Thriller</td><td class="num">1</td><td class="num">6.99</td><td class="num">2012</td></tr></tbody></table>
+                        </div>
+                    </div>
+                </div>
 
-            <h3>JSONPath Queries</h3>
-            <p>Navigate complex JSON structures using JSONPath expressions. Perfect for extracting specific values from nested objects and arrays.</p>
-
-            <h3>Interactive Filtering</h3>
-            <p>Apply multiple filters simultaneously with operators including equals, not equals, contains, starts with, ends with, greater than, less than, is null, and is not null.</p>
-
-            <h2>Browser Compatibility</h2>
-            <p>QueryJSON works on all modern browsers including Chrome, Firefox, Safari, and Edge. JavaScript must be enabled for the application to function.</p>
-
-            <h2>Open Source and Free</h2>
-            <p>QueryJSON is open-source software released under the MIT License. You can view the source code, contribute improvements, or report issues on GitHub.</p>
-
-            <h2>Data Security and Privacy</h2>
-            <p>Your data security is our top priority. QueryJSON is a 100% client-side application that processes all data in your browser's memory. No data is uploaded to any server, stored in any database, or transmitted over the internet. When you close your browser tab, all data is completely removed.</p>
-
-            <h2>Performance</h2>
-            <p>QueryJSON can efficiently handle datasets with thousands of rows. Performance depends on your device's memory and processing power. For very large datasets (100,000+ rows), processing time may vary.</p>
-
-            <h2>Keywords</h2>
-            <p>json viewer, json formatter, json to table, json converter, json parser, json validator, json editor, online json tool, xml to json, xml converter, xml parser, csv to json, csv converter, csv parser, data converter, sql query tool, postgresql online, jsonpath query, free online tool, developer tools, data analysis</p>
-        </section>
-
-        <!-- Footer -->
-        <div class="footer">
-            <div class="footer-message">
-                Enjoying this tool? If you'd like to support future development and improvements, feel free to buy me a coffee. Every bit helps keep this project going!
+                <div class="ex-panel" role="tabpanel" id="ex-jsonpath" aria-labelledby="tab-jsonpath">
+                    <div class="ex-copy">
+                        <h3>Find what's out of stock, at any depth</h3>
+                        <p>JSONPath works on the original JSON, however deeply nested. <code>..</code> searches every level, and <code>[?( )]</code> filters the matches.</p>
+                        <a class="btn btn-primary" href="/app/?example=jsonpath-stock">Run this example</a>
+                    </div>
+                    <div class="demo">
+                        <div class="demo-pane"><span class="demo-tag">Data</span>
+<pre>{ <span class="p">"store"</span>: { <span class="p">"products"</span>: [
+  { <span class="p">"name"</span>: <span class="s">"Hoodie"</span>, <span class="p">"variants"</span>: [
+      { <span class="p">"sku"</span>: <span class="s">"HD-02-M"</span>, <span class="p">"size"</span>: <span class="s">"M"</span>, <span class="p">"stock"</span>: <span class="n">0</span> }, … ] },
+  …
+]}}</pre></div>
+                        <div class="demo-pane"><span class="demo-tag">JSONPath</span>
+<pre>$..variants[?(@.stock == <span class="n">0</span>)]</pre></div>
+                        <div class="demo-pane"><span class="demo-tag">Result</span>
+                            <table><thead><tr><th>sku</th><th>size</th><th>stock</th></tr></thead>
+                            <tbody><tr><td>TS-01-M</td><td>M</td><td class="num">0</td></tr>
+                            <tr><td>HD-02-M</td><td>M</td><td class="num">0</td></tr>
+                            <tr><td>HD-02-L</td><td>L</td><td class="num">0</td></tr></tbody></table>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="footer-buttons">
-                <a href="https://www.buymeacoffee.com/dineshd" target="_blank">
-                    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee">
+        </div>
+    </section>
+
+    <section class="block" id="convert">
+        <div class="wrap convert">
+            <div>
+                <h2>Convert between formats, too</h2>
+                <p class="intro">Don't need a query? Paste your data and take it out in the format you need. Nested JSON and XML are flattened into rows and columns along the way.</p>
+                <p class="convert-note">Pick columns and filter rows first, and only those are exported. Query results export the same way.</p>
+                <a class="btn btn-quiet" href="/app/">Convert your data</a>
+            </div>
+            <div class="convert-map" aria-label="Formats you can load and the formats you can get out">
+                <div class="convert-col">
+                    <h3>Paste or open</h3>
+                    <ul>
+                        <li><span class="fmt">JSON</span></li>
+                        <li><span class="fmt">XML</span></li>
+                        <li><span class="fmt">CSV</span></li>
+                    </ul>
+                </div>
+                <svg class="convert-arrow" viewBox="0 0 40 24" width="40" height="24" aria-hidden="true"><path d="M2 12h32m-8-8 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="convert-col">
+                    <h3>Get</h3>
+                    <ul>
+                        <li><span class="fmt">CSV</span> download, opens in Excel or Google Sheets</li>
+                        <li><span class="fmt">JSON</span> download or copy</li>
+                        <li><span class="fmt">Markdown</span> table, copied for GitHub, Jira or docs</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="wrap">
+            <ul class="conversions" aria-label="Common conversions">
+                <li>JSON to CSV</li>
+                <li>XML to JSON</li>
+                <li>XML to CSV</li>
+                <li>CSV to JSON</li>
+                <li>JSON to Markdown table</li>
+                <li>CSV to Markdown table</li>
+                <li>Nested JSON to flat table</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="block" id="features">
+        <div class="wrap">
+            <h2>What you can do with it</h2>
+            <p class="intro">Everything a quick look at a dataset needs, without leaving the browser tab.</p>
+            <dl class="features">
+                <div>
+                    <dt>Full PostgreSQL, not a lookalike</dt>
+                    <dd>Powered by <a href="https://pglite.dev" rel="noopener">PGlite</a>, PostgreSQL compiled to WebAssembly. Use <code>GROUP BY</code>, <code>JOIN</code>, window functions and the PostgreSQL functions you already know.</dd>
+                </div>
+                <div>
+                    <dt>JSON, XML and CSV in one place</dt>
+                    <dd>XML and CSV are converted to JSON so every format gets the same table view, filters and queries.</dd>
+                </div>
+                <div>
+                    <dt>JSONPath for nested data</dt>
+                    <dd>Pull values straight out of deeply nested structures with expressions like <code>$.users[?(@.salary &gt; 90000)]</code>.</dd>
+                </div>
+                <div>
+                    <dt>Filters without writing SQL</dt>
+                    <dd>Stack filters such as contains, equals, greater than or matches regex, and search across every column at once.</dd>
+                </div>
+                <div>
+                    <dt>Columns your way</dt>
+                    <dd>Show, hide and drag columns into the order you want before you export.</dd>
+                </div>
+                <div>
+                    <dt>Export what you found</dt>
+                    <dd>Save results as CSV for Excel or Google Sheets, as JSON, or copy them as a Markdown table for a ticket or pull request.</dd>
+                </div>
+            </dl>
+        </div>
+    </section>
+
+    <section class="block" id="privacy">
+        <div class="wrap privacy">
+            <div>
+                <h2>Your data never leaves your browser</h2>
+                <p>Most online JSON tools send your file to their server to process it. QueryJSON doesn't have a server that could receive it. The database runs inside the page, your data lives in the tab's memory, and it's gone when you close the tab.</p>
+                <p>That makes it safe to use with the things you shouldn't paste into a random website: production API responses, customer exports, logs with personal data.</p>
+            </div>
+            <div class="verify">
+                <h3>Don't take our word for it</h3>
+                <ol>
+                    <li>Open QueryJSON and your browser's developer tools.</li>
+                    <li>Go to the Network tab.</li>
+                    <li>Paste your data and run a query.</li>
+                    <li>Watch: no request carries your data anywhere.</li>
+                </ol>
+                <p style="margin: 1rem 0 0; color: var(--text-muted); font-size: .95rem;">The full source is on <a href="https://github.com/dinesh-it/queryjson" rel="noopener">GitHub</a> under the MIT license.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="block" id="uses">
+        <div class="wrap">
+            <h2>Made for the everyday data jobs</h2>
+            <p class="intro">The moments when opening a database or writing a script feels like too much.</p>
+            <ul class="uses">
+                <li><strong>Debugging an API.</strong> Turn a long JSON response into a table and find the record that's wrong.</li>
+                <li><strong>Answering a quick question.</strong> Count, group and sum a data export without importing it anywhere.</li>
+                <li><strong>Handing data to someone else.</strong> Convert JSON to CSV for a spreadsheet, or copy a Markdown table into a ticket.</li>
+                <li><strong>Reading logs.</strong> Load JSON log lines and filter them by level, user or time.</li>
+                <li><strong>Working with sensitive data.</strong> Query customer or production data without sending it to a third party.</li>
+                <li><strong>Practising SQL.</strong> Try real PostgreSQL queries on your own data with nothing to set up.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="block" id="compare">
+        <div class="wrap">
+            <h2>How it compares</h2>
+            <p class="intro">Against the typical free online JSON converter.</p>
+            <div class="compare-wrap">
+                <table class="compare">
+                    <thead>
+                        <tr><th scope="col"></th><th scope="col" class="us">QueryJSON</th><th scope="col">Typical online converter</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">Where your data is processed</th><td class="us">In your browser</td><td>Often on their server</td></tr>
+                        <tr><th scope="row">Account or sign-up</th><td class="us">Never</td><td>Sometimes, for larger files</td></tr>
+                        <tr><th scope="row">Query language</th><td class="us">Full PostgreSQL and JSONPath</td><td>Rarely more than a search box</td></tr>
+                        <tr><th scope="row">Formats</th><td class="us">JSON, XML and CSV in; CSV, JSON and Markdown out</td><td>Usually one conversion per tool</td></tr>
+                        <tr><th scope="row">Source code</th><td class="us">Open, MIT license</td><td>Usually closed</td></tr>
+                        <tr><th scope="row">Price</th><td class="us">Free</td><td>Free with ads or limits</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="block" id="faq">
+        <div class="wrap">
+            <h2>Frequently asked questions</h2>
+            <div class="faq">
+                <details>
+                    <summary>Is my data sent to a server?</summary>
+                    <p>No. Parsing, filtering and SQL queries all run in your browser tab. Your data stays in the tab's memory and is gone when you close it.</p>
+                </details>
+                <details>
+                    <summary>How can I check that myself?</summary>
+                    <p>Open your browser's developer tools, switch to the Network tab, then paste data and run a query. You will see no requests carrying your data. The full source code is on GitHub.</p>
+                </details>
+                <details>
+                    <summary>Is it real SQL?</summary>
+                    <p>Yes. QueryJSON uses <a href="https://pglite.dev" rel="noopener">PGlite</a>, which is PostgreSQL compiled to WebAssembly. Your data is loaded into a table called <code>json_data</code>, and you can use WHERE, GROUP BY, JOIN, window functions and the rest of PostgreSQL.</p>
+                </details>
+                <details>
+                    <summary>Which formats can I load?</summary>
+                    <p>JSON, XML and CSV. Paste them or open a file, and the format is detected for you. XML and CSV are converted to JSON first.</p>
+                </details>
+                <details>
+                    <summary>Does it work offline?</summary>
+                    <p>You need a connection the first time, to load the app and the database engine. Once the page has loaded, queries run locally for the rest of the session.</p>
+                </details>
+                <details>
+                    <summary>How much data can it handle?</summary>
+                    <p>It depends on your device's memory, since everything runs on it. Thousands of rows are comfortable. Very large datasets may be slower on less powerful machines.</p>
+                </details>
+                <details>
+                    <summary>Can I just convert JSON, XML or CSV without writing a query?</summary>
+                    <p>Yes. Paste or open your data and click Parse. You can then download it as CSV or JSON, or copy it as JSON or a Markdown table. Nested data is flattened into columns, and only the columns and rows you've selected are exported.</p>
+                </details>
+                <details>
+                    <summary>Should I use SQL or JSONPath?</summary>
+                    <p>Use SQL for counting, grouping, joining and filtering rows: your data is in a table called <code>json_data</code>. Use JSONPath to pull specific values out of the original JSON, especially when it's deeply nested.</p>
+                </details>
+                <details>
+                    <summary>How do filters work?</summary>
+                    <p>Add as many filters as you need, such as contains, equals, greater than or matches regex. A row has to match every filter to be shown, and exports include only the rows that match.</p>
+                </details>
+                <details>
+                    <summary>Are my queries saved?</summary>
+                    <p>No. Nothing is stored, not even your queries, so copy any query you want to keep before closing the tab.</p>
+                </details>
+                <details>
+                    <summary>How do I report a bug or ask for a feature?</summary>
+                    <p>Open an issue on <a href="https://github.com/dinesh-it/queryjson/issues" rel="noopener">GitHub</a>. Bug reports with a small sample of the data that caused the problem are the easiest to fix.</p>
+                </details>
+                <details>
+                    <summary>How do I get in touch?</summary>
+                    <p>Email <a href="mailto:support@queryjson.com">support@queryjson.com</a> for questions or feedback. For bugs and feature requests, <a href="https://github.com/dinesh-it/queryjson/issues" rel="noopener">open a GitHub issue</a> so others can follow along.</p>
+                </details>
+                <details>
+                    <summary>Is it free?</summary>
+                    <p>Yes. QueryJSON is free, needs no account and is open source under the MIT license.</p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <section class="block" id="support">
+        <div class="wrap support-layout">
+            <div>
+                <h2>How QueryJSON stays free</h2>
+                <p class="intro">QueryJSON is free, open source, and has no ads, accounts or tracking. That's how it will stay. It's built and looked after by one developer in their spare time, and keeping it running takes a little ongoing work.</p>
+                <p class="support-scale">Sponsors help cover that. To give a sense of scale, $1 a year from 50 people would keep QueryJSON running and free for everyone for a whole year.</p>
+                <p class="support-scale">If it's useful to you and you'd like to help, you can <a href="https://github.com/sponsors/dinesh-it" rel="noopener">sponsor it on GitHub</a> or <a href="https://www.buymeacoffee.com/dineshd" rel="noopener">buy me a coffee</a>. Starring the repo, sharing it with a teammate or <a href="https://github.com/dinesh-it/queryjson/issues" rel="noopener">reporting a bug</a> helps too.</p>
+                <a class="support-btn support-sponsor support-btn-lg" href="https://github.com/sponsors/dinesh-it" rel="noopener">
+                    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="#db61a2" d="M7.655 14.916v-.001h-.002l-.006-.003-.018-.01a22.066 22.066 0 0 1-3.744-2.584C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.044 5.231-3.886 6.818a22.094 22.094 0 0 1-3.433 2.414 7.152 7.152 0 0 1-.31.17l-.018.01-.008.004a.75.75 0 0 1-.69 0Z"/></svg>
+                    Sponsor on GitHub
                 </a>
             </div>
-            <div style="margin-top: 8px; font-size: 11px; color: var(--text-secondary);">
-                <a href="https://github.com/dinesh-it/queryjson" target="_blank" style="color: var(--accent-primary); text-decoration: none;">View on GitHub</a>
-                |
-                <a href="https://github.com/dinesh-it/queryjson/issues" target="_blank" style="color: var(--accent-primary); text-decoration: none;">Report Issues</a>
-                |
-                <a href="mailto:support@queryjson.com" style="color: var(--accent-primary); text-decoration: none;">Give Feedback</a>
-                |
-                <a href="docs/ROADMAP.md" target="_blank" style="color: var(--accent-primary); text-decoration: none;">Roadmap</a>
-                |
-                <a href="LICENSE" target="_blank" style="color: var(--accent-primary); text-decoration: none;">MIT License</a>
+            <div class="upkeep">
+                <h3>What keeping it running involves</h3>
+                <dl>
+                    <div>
+                        <dt>Staying online</dt>
+                        <dd>The domain and hosting for queryjson.com.</dd>
+                    </div>
+                    <div>
+                        <dt>Keeping up with browsers</dt>
+                        <dd>Testing and updating as browsers and the PGlite database engine change.</dd>
+                    </div>
+                    <div>
+                        <dt>Fixes and improvements</dt>
+                        <dd>Fixing the bugs people report and building the features they ask for.</dd>
+                    </div>
+                    <div>
+                        <dt>Staying private</dt>
+                        <dd>No ads or tracking to pay the bills, so it can stay that way.</dd>
+                    </div>
+                </dl>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- Loading Overlay -->
-    <div id="loadingOverlay" class="loading-overlay">
-        <div class="loading-content">
-            <div class="loading-spinner">⚙</div>
-            <div class="loading-text">Processing...</div>
-        </div>
-    </div>
-
-    <!-- Help Modal -->
-    <div id="helpModal" class="modal">
-        <div class="modal-content">
-            <span class="modal-close" onclick="closeHelpModal()">&times;</span>
-            <h2>About - QueryJSON</h2>
-            <div class="modal-body">
-                <h3>About QueryJSON</h3>
-                <p>QueryJSON is a powerful web-based tool that allows you to transform, query, and explore structured data in multiple formats. Convert JSON, XML, and CSV data into interactive tables, apply filters, and run SQL or JSONPath queries - all in your browser with no server required.</p>
-
-                <h3>Key Features</h3>
-                <ul>
-                    <li><strong>Multi-Format Support:</strong> Import data in JSON, XML, or CSV format</li>
-                    <li><strong>Interactive Table View:</strong> View your data in a sortable, filterable table</li>
-                    <li><strong>SQL Queries:</strong> Run PostgreSQL queries using PGLite (PostgreSQL in the browser)</li>
-                    <li><strong>JSONPath Queries:</strong> Query JSON data using JSONPath expressions</li>
-                    <li><strong>Column Management:</strong> Select, reorder, and customize which columns to display</li>
-                    <li><strong>Advanced Filtering:</strong> Apply multiple filters with various operators</li>
-                    <li><strong>Export & Copy:</strong> Download as CSV/JSON or copy as JSON/Markdown to clipboard</li>
-                    <li><strong>Privacy First:</strong> All processing happens in your browser - no data is sent to any server</li>
-                </ul>
-
-                <h3>How to Use</h3>
-                <ol>
-                    <li><strong>Input Data:</strong> Paste or upload your JSON, XML, or CSV data in the INPUT section</li>
-                    <li><strong>Parse:</strong> Click the "Parse" button to process your data</li>
-                    <li><strong>Choose Columns:</strong> Select which columns to display and reorder them by dragging</li>
-                    <li><strong>Filter:</strong> Add filters to narrow down your data using various operators</li>
-                    <li><strong>View Output:</strong> See your data in an interactive table with search and sort capabilities</li>
-                    <li><strong>Query:</strong> Use SQL or JSONPath to run advanced queries on your data</li>
-                    <li><strong>Export:</strong> Download your filtered results as CSV or JSON</li>
-                </ol>
-
-                <h3>Keyboard Shortcuts</h3>
-                <ul>
-                    <li><strong>Ctrl/Cmd + Enter:</strong> Execute SQL or JSONPath query</li>
-                </ul>
-
-                <h3>Tips</h3>
-                <ul>
-                    <li>The tool automatically detects your data format (JSON, XML, or CSV)</li>
-                    <li>For CSV, the first row is treated as headers</li>
-                    <li>XML and CSV data are automatically converted to JSON for processing</li>
-                    <li>Use the search box to quickly find data across all visible columns</li>
-                    <li>Click column headers to sort the table</li>
-                    <li>Drag column items to reorder them</li>
-                </ul>
+    <section class="block closing">
+        <div class="wrap">
+            <h2>Try it now</h2>
+            <p>Open the app and paste your own data. No data at hand? Start with the sample data or one of the examples above.</p>
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="/app/">Open QueryJSON</a>
+                <a class="btn btn-quiet" href="/app/?example=sample">Open with sample data</a>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- FAQ Modal -->
-    <div id="faqModal" class="modal">
-        <div class="modal-content">
-            <span class="modal-close" onclick="closeFAQModal()">&times;</span>
-            <h2>Frequently Asked Questions</h2>
-            <div class="modal-body">
-                <div class="faq-item">
-                    <h3>What data formats are supported?</h3>
-                    <p>QueryJSON supports JSON, XML, and CSV formats. The tool automatically detects the format when you paste or upload data.</p>
-                </div>
-
-                <div class="faq-item">
-                    <h3>Is my data secure? Is it sent to a server?</h3>
-                    <p>Your data is completely secure. All processing happens entirely in your browser using client-side JavaScript. No data is ever sent to any server or stored anywhere except your browser's memory.</p>
-                </div>
-
-                <div class="faq-item">
-                    <h3>What's the difference between SQL and JSONPath queries?</h3>
-                    <p><strong>SQL:</strong> Runs PostgreSQL queries on your data using PGLite. Best for aggregations, joins, and complex filtering. Your data is loaded into a table called <code>json_data</code>.</p>
-                    <p><strong>JSONPath:</strong> Queries the original JSON structure using path expressions. Best for navigating nested JSON and extracting specific values.</p>
-                </div>
-
-                <div class="faq-item">
-                    <h3>How do I query my data with SQL?</h3>
-                    <p>After parsing your data, switch to the SQL tab in the QUERY section. Your data is available in a table called <code>json_data</code>. For example: <code>SELECT * FROM json_data WHERE salary > 90000</code></p>
-                </div>
-
-                <div class="faq-item">
-                    <h3>Can I use this tool offline?</h3>
-                    <p>The tool requires an internet connection to load the external libraries (PGLite, JSONPath) on first load. However, once loaded, it can work offline for the duration of your session.</p>
-                </div>
-
-                <div class="faq-item">
-                    <h3>What happens when I parse XML or CSV?</h3>
-                    <p>XML and CSV data are automatically converted to JSON format. The converted JSON is displayed in the input textarea so you can see the structure. The data then follows the normal processing flow.</p>
-                </div>
-
-                <div class="faq-item">
-                    <h3>How do filters work?</h3>
-                    <p>You can add multiple filters with different operators (equals, contains, greater than, etc.). All filters are applied with AND logic - data must match all filters to be displayed.</p>
-                </div>
-
-                <div class="faq-item">
-                    <h3>What's the maximum data size I can process?</h3>
-                    <p>Since everything runs in your browser, the limit depends on your device's memory. The tool can handle thousands of rows efficiently. For very large datasets (100k+ rows), performance may vary based on your device.</p>
-                </div>
-
-                <div class="faq-item">
-                    <h3>Can I save my queries?</h3>
-                    <p>Currently, queries are not saved automatically. You can copy your queries and save them externally. We may add query saving in future updates.</p>
-                </div>
-
-                <div class="faq-item">
-                    <h3>How do I report a bug or request a feature?</h3>
-                    <p>Visit our <a href="https://github.com/dinesh-it/queryjson" target="_blank">GitHub repository</a> to report issues or request features.</p>
-                </div>
-
-                <div class="faq-item">
-                    <h3>Is this tool free?</h3>
-                    <p>Yes! QueryJSON is completely free and open-source under the MIT License. If you find it useful, consider supporting the project on <a href="https://www.buymeacoffee.com/dineshd" target="_blank">Buy Me A Coffee</a>.</p>
-                </div>
-            </div>
+    <footer>
+        <div class="wrap footer-row">
+            <span>QueryJSON is free and open source, made by <a href="https://github.com/dinesh-it" rel="noopener">Dinesh D</a>.<br>SQL runs on <a href="https://pglite.dev" rel="noopener">PGlite</a> by ElectricSQL, PostgreSQL compiled to WebAssembly.</span>
+            <nav class="footer-links" aria-label="Footer">
+                <a href="https://github.com/dinesh-it/queryjson" rel="noopener">GitHub</a>
+                <a href="https://github.com/dinesh-it/queryjson/issues" rel="noopener">Report an issue</a>
+                <a href="https://github.com/dinesh-it/queryjson/blob/main/docs/ROADMAP.md" rel="noopener">Roadmap</a>
+                <a href="mailto:support@queryjson.com">Contact</a>
+            </nav>
         </div>
-    </div>
+    </footer>
 
-    <!-- Scripts -->
-    <script src="static/js/app.min.js?v=db150680"></script>
+    <aside class="support-bar" aria-label="Support QueryJSON">
+        <div class="wrap support-inner">
+            <span>QueryJSON is free and open source, kept running with help from its sponsors.</span>
+            <span class="support-actions">
+                <a class="support-btn support-sponsor" href="#support">
+                    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="#db61a2" d="M7.655 14.916v-.001h-.002l-.006-.003-.018-.01a22.066 22.066 0 0 1-3.744-2.584C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.044 5.231-3.886 6.818a22.094 22.094 0 0 1-3.433 2.414 7.152 7.152 0 0 1-.31.17l-.018.01-.008.004a.75.75 0 0 1-.69 0Z"/></svg>
+                    Sponsor
+                </a>
+            </span>
+            <button type="button" class="support-close" aria-label="Hide this message" onclick="this.closest('.support-bar').hidden = true; document.body.classList.remove('has-support-bar')">&times;</button>
+        </div>
+    </aside>
+
     <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js').then(registration => {
-                    console.log('ServiceWorker registration successful with scope: ', registration.scope);
-                }, err => {
-                    console.log('ServiceWorker registration failed: ', err);
+        // Example tabs. Without JavaScript every example stays visible, stacked.
+        (function () {
+            var tabs = Array.prototype.slice.call(document.querySelectorAll('.ex-tabs [role="tab"]'));
+            if (!tabs.length) return;
+            document.querySelector('.ex').classList.add('tabbed');
+            function select(tab, focus) {
+                tabs.forEach(function (t) {
+                    var on = t === tab;
+                    t.setAttribute('aria-selected', on ? 'true' : 'false');
+                    t.tabIndex = on ? 0 : -1;
+                    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+                });
+                if (focus) tab.focus();
+            }
+            tabs.forEach(function (tab, i) {
+                tab.addEventListener('click', function () { select(tab, false); });
+                tab.addEventListener('keydown', function (e) {
+                    var next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
+                    if (next === null) return;
+                    e.preventDefault();
+                    select(tabs[(next + tabs.length) % tabs.length], true);
                 });
             });
-        }
+            select(tabs[0], false);
+        })();
+    </script>
+    <script>
+        // Slide the bottom bar away while the support section it points to is on screen.
+        (function () {
+            var bar = document.querySelector('.support-bar');
+            var section = document.getElementById('support');
+            if (!bar || !section || !('IntersectionObserver' in window)) return;
+            new IntersectionObserver(function (entries) {
+                bar.classList.toggle('at-support', entries[0].isIntersecting);
+            }).observe(section);
+        })();
     </script>
 </body>
 </html>

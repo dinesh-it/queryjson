@@ -1,7 +1,9 @@
-const CACHE_NAME = 'queryjson-cache-v2';
+const CACHE_NAME = 'queryjson-cache-v3';
 const urlsToCache = [
   '/',
   '/index.html',
+  '/app/',
+  '/app/index.html',
   '/static/css/styles.min.css',
   '/static/js/app.min.js',
   '/static/images/site.webmanifest',

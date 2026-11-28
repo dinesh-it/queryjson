@@ -4,10 +4,17 @@ const path = require('path');
 const fs = require('fs');
 
 test.describe('File Upload', () => {
+  // Start empty: choosing a file only fills the input box, so each test clicks Parse itself
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/app/');
     await expect(page.locator('h1').first()).toBeVisible();
   });
+
+  async function uploadAndParse(page, filePath, expectedText) {
+    await page.locator('input[type="file"]').setInputFiles(filePath);
+    await expect(page.locator('#jsonInput')).toHaveValue(expectedText);
+    await page.click('button:has-text("Parse")');
+  }
 
   test('should have file upload input', async ({ page }) => {
     const fileInput = page.locator('input[type="file"]');
@@ -26,17 +33,10 @@ test.describe('File Upload', () => {
     const tempFilePath = path.join('/tmp', 'test-upload.json');
     fs.writeFileSync(tempFilePath, JSON.stringify(testData, null, 2));
 
-    // Upload the file
-    const fileInput = page.locator('input[type="file"]');
-    await fileInput.setInputFiles(tempFilePath);
+    await uploadAndParse(page, tempFilePath, /Test User 1/);
 
-    // Wait for parsing
-    await page.waitForSelector('table', { timeout: 10000 });
-
-    // Verify data loaded
-    await expect(page.locator('table')).toBeVisible();
-    const rows = await page.locator('table tbody tr').count();
-    expect(rows).toBeGreaterThan(0);
+    await expect(page.locator('#dataTable')).toBeVisible();
+    await expect(page.locator('#dataTable tbody tr')).toHaveCount(2);
 
     // Cleanup
     fs.unlinkSync(tempFilePath);
@@ -51,14 +51,10 @@ Carol,28,Boston`;
     const tempFilePath = path.join('/tmp', 'test-upload.csv');
     fs.writeFileSync(tempFilePath, csvContent);
 
-    const fileInput = page.locator('input[type="file"]');
-    await fileInput.setInputFiles(tempFilePath);
+    await uploadAndParse(page, tempFilePath, /Carol,28,Boston/);
 
-    await page.waitForSelector('table', { timeout: 10000 });
-
-    await expect(page.locator('table')).toBeVisible();
-    const rows = await page.locator('table tbody tr').count();
-    expect(rows).toBe(3);
+    await expect(page.locator('#dataTable')).toBeVisible();
+    await expect(page.locator('#dataTable tbody tr')).toHaveCount(3);
 
     fs.unlinkSync(tempFilePath);
   });
@@ -79,12 +75,10 @@ Carol,28,Boston`;
     const tempFilePath = path.join('/tmp', 'test-upload.xml');
     fs.writeFileSync(tempFilePath, xmlContent);
 
-    const fileInput = page.locator('input[type="file"]');
-    await fileInput.setInputFiles(tempFilePath);
+    await uploadAndParse(page, tempFilePath, /<name>Bob<\/name>/);
 
-    await page.waitForSelector('table', { timeout: 10000 });
-
-    await expect(page.locator('table')).toBeVisible();
+    await expect(page.locator('#dataTable')).toBeVisible();
+    await expect(page.locator('#dataTable tbody tr')).toHaveCount(2);
 
     fs.unlinkSync(tempFilePath);
   });
@@ -94,14 +88,10 @@ Carol,28,Boston`;
     const tempFilePath = path.join('/tmp', 'test-invalid.txt');
     fs.writeFileSync(tempFilePath, invalidContent);
 
-    const fileInput = page.locator('input[type="file"]');
-    await fileInput.setInputFiles(tempFilePath);
+    await uploadAndParse(page, tempFilePath, /not valid JSON/);
 
-    await page.waitForTimeout(1000);
-
-    // Should show error message
-    const statusMessage = page.locator('.status-message');
-    // May or may not be visible depending on error handling
+    await expect(page.locator('#detailsStatusMessage')).toContainText('Invalid');
+    await expect(page.locator('#tableContainer')).toBeHidden();
 
     fs.unlinkSync(tempFilePath);
   });

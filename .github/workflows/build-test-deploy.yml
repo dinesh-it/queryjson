@@ -59,7 +59,7 @@ jobs:
       if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
       run: |
         # Add minified files and cache control headers to the current commit
-        git add -f static/js/app.min.js static/css/styles.min.css index.html _headers
+        git add -f static/js/app.min.js static/css/styles.min.css index.html app/index.html _headers
 
         # Check if there are any changes to commit
         if git diff --staged --quiet; then

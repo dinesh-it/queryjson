@@ -19,7 +19,7 @@ test('Debug database initialization with detailed logging', async ({ page }) => 
   });
 
   // Navigate to page
-  await page.goto('/');
+  await page.goto('/app/?example=sample');
   await expect(page.locator('h1').first()).toBeVisible();
 
   console.log('=== Page loaded, clicking Parse ===');

@@ -1,5 +1,5 @@
 # robots.txt for QueryJSON
-# https://queryjson.com
+# https://www.queryjson.com
 
 User-agent: *
 Allow: /
@@ -16,7 +16,7 @@ Disallow: /node_modules/
 Disallow: /.env
 
 # Sitemap location
-Sitemap: https://queryjson.com/sitemap.xml
+Sitemap: https://www.queryjson.com/sitemap.xml
 
 # Crawl-delay (optional - adjust if needed)
 Crawl-delay: 1

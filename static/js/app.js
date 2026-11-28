@@ -2289,7 +2289,8 @@ function exportToCSV() {
     data.forEach(row => {
         csv += selectedColumns.map(col => {
             const value = row[col];
-            const escaped = String(value).replace(/"/g, '""');
+            // Missing fields and nulls export as empty cells, not "undefined" / "null"
+            const escaped = String(value === null || value === undefined ? '' : value).replace(/"/g, '""');
             return `"${escaped}"`;
         }).join(',') + '\n';
     });
@@ -2297,8 +2298,19 @@ function exportToCSV() {
     downloadFile(csv, 'data.csv', 'text/csv');
 }
 
+// Filtered rows limited to the selected columns, in the selected order (same as CSV and Markdown)
+function getExportRows() {
+    return getFilteredData().map(row => {
+        const picked = {};
+        selectedColumns.forEach(col => {
+            if (row[col] !== undefined) picked[col] = row[col];
+        });
+        return picked;
+    });
+}
+
 function exportToJSON() {
-    const data = getFilteredData();
+    const data = getExportRows();
     if (data.length === 0) {
         showStatus('No data to export', 'error');
         return;
@@ -2339,7 +2351,7 @@ function copyAsMarkdown() {
 }
 
 function copyAsJSON() {
-    const data = getFilteredData();
+    const data = getExportRows();
     if (data.length === 0) {
         showStatus('No data to copy', 'error');
         return;

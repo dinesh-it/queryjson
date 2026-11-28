@@ -5,7 +5,7 @@
 <p align="center"><b>Built for privacy. Made for easy access.</b></p>
 
 <p align="center">
-  <a href="https://queryjson.com"><img src="https://img.shields.io/badge/Open_QueryJSON-queryjson.com-0a6fc2?style=for-the-badge" alt="Open QueryJSON"></a>
+  <a href="https://www.queryjson.com"><img src="https://img.shields.io/badge/Open_QueryJSON-queryjson.com-0a6fc2?style=for-the-badge" alt="Open QueryJSON"></a>
 </p>
 
 <p align="center">
@@ -103,11 +103,11 @@ Each example opens the app with the data loaded and the query already run.
 
 | Example | What it shows | Try it |
 | :--- | :--- | :--- |
-| **Nested API response** | Group by a nested field like `"customer.name"` | [Run](https://queryjson.com/app/?example=api-orders) |
-| **CSV export** | Revenue by region with `sum()` | [Run](https://queryjson.com/app/?example=csv-sales) |
-| **JSON logs** | Errors per service with `count(*) FILTER (...)` | [Run](https://queryjson.com/app/?example=json-logs) |
-| **XML feed** | Turn XML into a table, cast text with `::numeric` | [Run](https://queryjson.com/app/?example=xml-catalog) |
-| **JSONPath** | Find out-of-stock items at any depth | [Run](https://queryjson.com/app/?example=jsonpath-stock) |
+| **Nested API response** | Group by a nested field like `"customer.name"` | [Run](https://www.queryjson.com/app/?example=api-orders) |
+| **CSV export** | Revenue by region with `sum()` | [Run](https://www.queryjson.com/app/?example=csv-sales) |
+| **JSON logs** | Errors per service with `count(*) FILTER (...)` | [Run](https://www.queryjson.com/app/?example=json-logs) |
+| **XML feed** | Turn XML into a table, cast text with `::numeric` | [Run](https://www.queryjson.com/app/?example=xml-catalog) |
+| **JSONPath** | Find out-of-stock items at any depth | [Run](https://www.queryjson.com/app/?example=jsonpath-stock) |
 
 <details>
 <summary><b>Walkthrough: who are my best customers?</b></summary>
@@ -160,7 +160,7 @@ QueryJSON has no backend that could receive your data. The PostgreSQL engine is 
 
 ### Use it online
 
-Open **[queryjson.com](https://queryjson.com)** and click **Open QueryJSON**, or go straight to the app at [queryjson.com/app](https://queryjson.com/app/).
+Open **[queryjson.com](https://www.queryjson.com)** and click **Open QueryJSON**, or go straight to the app at [queryjson.com/app](https://www.queryjson.com/app/).
 
 ### Run locally
 

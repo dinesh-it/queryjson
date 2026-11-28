@@ -86,6 +86,37 @@ test.describe('Empty start and examples', () => {
     await expect(page.locator('a[href*="buymeacoffee"]')).toHaveCount(0);
   });
 
+  test('CSV export leaves missing fields empty instead of "undefined"', async ({ page }) => {
+    await page.goto('/app/');
+    await page.fill('#jsonInput', JSON.stringify([{ id: 1, coupon: null }, { id: 2 }, { id: 3, coupon: 'X' }]));
+    await page.click('button:has-text("Parse")');
+    await page.waitForSelector('#dataTable tbody tr');
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('#outputContent button', { hasText: 'CSV' }).first().click()
+    ]);
+    const csv = require('fs').readFileSync(await download.path(), 'utf8');
+    expect(csv).not.toContain('undefined');
+    expect(csv).not.toContain('"null"');
+    expect(csv).toContain('"X"');
+  });
+
+  test('JSON export includes only the selected columns', async ({ page }) => {
+    await page.goto('/app/');
+    await page.fill('#jsonInput', JSON.stringify([{ id: 1, name: 'Ann', secret: 'x' }, { id: 2, name: 'Raj', secret: 'y' }]));
+    await page.click('button:has-text("Parse")');
+    await page.waitForSelector('#dataTable tbody tr');
+    // Untick the "secret" and "_Index" columns
+    await page.locator('#columnList .column-item', { hasText: 'secret' }).locator('input[type="checkbox"]').uncheck();
+    await page.locator('#columnList .column-item', { hasText: '_Index' }).locator('input[type="checkbox"]').uncheck();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('#outputContent button', { hasText: 'JSON' }).first().click()
+    ]);
+    const rows = JSON.parse(require('fs').readFileSync(await download.path(), 'utf8'));
+    expect(rows).toEqual([{ id: 1, name: 'Ann' }, { id: 2, name: 'Raj' }]);
+  });
+
   test('Clear resets the example picker', async ({ page }) => {
     await page.goto('/app/?example=api-orders');
     await expect(page.locator('#tableContainer')).toBeVisible();

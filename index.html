@@ -3,22 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QueryJSON - Query and Convert JSON, XML and CSV in Your Browser, No Uploads</title>
-    <meta name="description" content="Paste JSON, XML or CSV and query it with real PostgreSQL running inside your browser tab, or convert it to CSV, JSON or a Markdown table. Nothing is uploaded. Free and open source.">
+    <title>QueryJSON: Run SQL on JSON &amp; Convert JSON to CSV, Privately</title>
+    <meta name="description" content="Query JSON, XML and CSV with real SQL, or convert JSON to CSV and Markdown, right in your browser. Nothing is uploaded. Free and open source.">
     <meta name="author" content="Dinesh D">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://queryjson.com/">
+    <link rel="canonical" href="https://www.queryjson.com/">
 
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://queryjson.com/">
+    <meta property="og:url" content="https://www.queryjson.com/">
     <meta property="og:title" content="QueryJSON - Run SQL on your JSON without uploading it">
     <meta property="og:description" content="Real PostgreSQL in your browser tab. Paste JSON, XML or CSV, query it with SQL, or convert it to CSV, JSON or Markdown. Nothing leaves your device.">
-    <meta property="og:image" content="https://queryjson.com/static/images/og-image.png">
+    <meta property="og:image" content="https://www.queryjson.com/static/images/og-queryjson.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta property="og:site_name" content="QueryJSON">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="QueryJSON - Run SQL on your JSON without uploading it">
     <meta name="twitter:description" content="Real PostgreSQL in your browser tab. Paste JSON, XML or CSV, query it with SQL, or convert it to CSV, JSON or Markdown. Nothing leaves your device.">
-    <meta name="twitter:image" content="https://queryjson.com/static/images/twitter-card.png">
+    <meta name="twitter:image" content="https://www.queryjson.com/static/images/og-queryjson.png">
 
     <meta name="theme-color" content="#1e1e1e">
     <link rel="icon" type="image/x-icon" href="/static/images/favicon.ico">
@@ -31,13 +33,13 @@
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "QueryJSON",
-        "url": "https://queryjson.com/",
+        "url": "https://www.queryjson.com/",
         "description": "Query JSON, XML and CSV with PostgreSQL running inside your browser. Nothing is uploaded.",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Any (web browser)",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "author": { "@type": "Person", "name": "Dinesh D", "url": "https://github.com/dinesh-it" },
-        "screenshot": "https://queryjson.com/static/images/screenshot.png"
+        "screenshot": "https://www.queryjson.com/static/images/screenshot.png"
     }
     </script>
     <script type="application/ld+json">
@@ -314,10 +316,11 @@
             list-style: none; margin: 2.5rem 0 0; padding: 0;
             display: flex; flex-wrap: wrap; gap: .5rem;
         }
-        .conversions li {
-            padding: .35rem .8rem; border: 1px solid var(--line); border-radius: 999px;
-            font-size: .9rem; color: var(--text-muted);
+        .conversions a {
+            display: inline-block; padding: .35rem .8rem; border: 1px solid var(--line); border-radius: 999px;
+            font-size: .9rem; color: #c8c8c8; text-decoration: none;
         }
+        .conversions a:hover { border-color: var(--blue); color: var(--text); }
 
         /* Features: definition list, two columns */
         .features {
@@ -681,13 +684,11 @@
         </div>
         <div class="wrap">
             <ul class="conversions" aria-label="Common conversions">
-                <li>JSON to CSV</li>
-                <li>XML to JSON</li>
-                <li>XML to CSV</li>
-                <li>CSV to JSON</li>
-                <li>JSON to Markdown table</li>
-                <li>CSV to Markdown table</li>
-                <li>Nested JSON to flat table</li>
+                <li><a href="/json-to-csv/">JSON to CSV</a></li>
+                <li><a href="/xml-to-json/">XML to JSON</a></li>
+                <li><a href="/csv-to-json/">CSV to JSON</a></li>
+                <li><a href="/json-to-markdown-table/">JSON to Markdown table</a></li>
+                <li><a href="/query-json-with-sql/">Query JSON with SQL</a></li>
             </ul>
         </div>
     </section>
@@ -892,6 +893,13 @@
     <footer>
         <div class="wrap footer-row">
             <span>QueryJSON is free and open source, made by <a href="https://github.com/dinesh-it" rel="noopener">Dinesh D</a>.<br>SQL runs on <a href="https://pglite.dev" rel="noopener">PGlite</a> by ElectricSQL, PostgreSQL compiled to WebAssembly.</span>
+            <nav class="footer-links" aria-label="Tools">
+                <a href="/json-to-csv/">JSON to CSV</a>
+                <a href="/xml-to-json/">XML to JSON</a>
+                <a href="/csv-to-json/">CSV to JSON</a>
+                <a href="/json-to-markdown-table/">JSON to Markdown</a>
+                <a href="/query-json-with-sql/">Query JSON with SQL</a>
+            </nav>
             <nav class="footer-links" aria-label="Footer">
                 <a href="https://github.com/dinesh-it/queryjson" rel="noopener">GitHub</a>
                 <a href="https://github.com/dinesh-it/queryjson/issues" rel="noopener">Report an issue</a>
